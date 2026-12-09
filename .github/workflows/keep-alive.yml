@@ -1,0 +1,25 @@
+# Runs every 12 minutes from 7:30 AM to 7:30 PM IST.
+# 1) Keeps the free Render app awake during working hours.
+# 2) Runs Pluto's scheduled checks (overdue invoices, quiet shops, salesmen not started).
+# Needs two repo secrets (Settings -> Secrets and variables -> Actions):
+#   PLUTO_URL    e.g. https://pluto-crm.onrender.com
+#   CRON_SECRET  copy it from Render -> pluto-crm -> Environment
+name: Pluto keep-alive + scheduled checks
+on:
+  schedule:
+    - cron: "*/12 2-13 * * *"   # UTC = 07:30-19:30 IST (about 1,860 runs/month, inside GitHub's free 2,000 minutes)
+  workflow_dispatch: {}          # lets you run it by hand from the Actions tab
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Call Pluto
+        env:
+          PLUTO_URL: ${{ secrets.PLUTO_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$PLUTO_URL" ] || [ -z "$CRON_SECRET" ]; then echo "Set PLUTO_URL and CRON_SECRET repo secrets"; exit 1; fi
+          # The first call may take ~60s while a sleeping app wakes up, so allow retries.
+          curl -fsS --retry 5 --retry-delay 20 --retry-all-errors --max-time 120 \
+            -H "x-cron-secret: $CRON_SECRET" "$PLUTO_URL/api/cron"
