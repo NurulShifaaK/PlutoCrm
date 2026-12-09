@@ -1,0 +1,36 @@
+# Run everything:   docker compose up --build -d
+# Open:             http://localhost:3100   (login = ADMIN_EMAIL / ADMIN_PASSWORD below)
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: pluto
+      POSTGRES_PASSWORD: pluto
+      POSTGRES_DB: pluto
+    ports: ["5433:5432"]          # 5433 on your PC, so it never clashes with a PostgreSQL installed on Windows
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pluto -d pluto"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports: ["3100:3000"]          # 3100 on your PC, so it never clashes with anything on 3000
+    environment:
+      DATABASE_URL: postgresql://pluto:pluto@db:5432/pluto
+      AUTH_SECRET: change-me-to-a-long-random-string-32chars-min
+      CRON_SECRET: change-me-cron
+      # --- First-time setup (used only when the database is empty) ---
+      SEED_DEMO: "false"              # "true" = load demo shops/orders, "false" = start clean
+      COMPANY_NAME: "My Company"
+      ADMIN_NAME: "Admin"
+      ADMIN_EMAIL: "admin@pluto.app"
+      ADMIN_PASSWORD: "pluto123"      # change this, then change it again in Settings later
+      PLAN: "PROMAX"                  # BASIC, PRO, PROMAX or CUSTOM
+    restart: unless-stopped
+volumes:
+  pgdata:
