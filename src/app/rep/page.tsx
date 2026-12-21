@@ -4,11 +4,12 @@ import { requireUser } from "@/lib/auth";
 import { dowIST, monthIST, startOfMonthIST, startOfTodayIST, todayIST } from "@/lib/format";
 import { hasFeature, type PlanId } from "@/lib/plans";
 import { RepApp } from "./RepApp";
+import { incentiveFor } from "@/lib/incentives";
 
 export const dynamic = "force-dynamic";
 
 export default async function RepPage() {
-  const { user, company } = await requireUser();
+  const { user, company } = await requireUser(["REP", "ADMIN", "MANAGER"]);
   const today = startOfTodayIST();
   const beats = await db.query.beats.findMany({ where: and(eq(t.beats.companyId, company.id), eq(t.beats.repId, user.id), eq(t.beats.dayOfWeek, dowIST())), with: { stops: { with: { customer: true }, orderBy: [t.beatStops.sequence] } } });
   const stops = beats.flatMap((b) => b.stops.map((s) => ({ id: s.customer.id, name: s.customer.name, city: s.customer.city, phone: s.customer.phone, lat: s.customer.lat, lng: s.customer.lng, beat: b.name })));
@@ -19,6 +20,7 @@ export default async function RepPage() {
   const [todaySales] = await db.select({ v: sql<number>`coalesce(sum(${t.orders.total}),0)::float` }).from(t.orders).where(and(eq(t.orders.repId, user.id), gte(t.orders.createdAt, today)));
   const [monthSales] = await db.select({ v: sql<number>`coalesce(sum(${t.orders.total}),0)::float` }).from(t.orders).where(and(eq(t.orders.repId, user.id), gte(t.orders.createdAt, startOfMonthIST())));
   const target = await db.query.targets.findFirst({ where: and(eq(t.targets.userId, user.id), eq(t.targets.month, monthIST())) });
+  const incentive = await incentiveFor(company.id, user.id, monthIST());
   return (
     <RepApp
       me={{ name: user.name, role: user.role }}
@@ -29,7 +31,7 @@ export default async function RepPage() {
       shops={myShops}
       products={products}
       serverVisits={visits.map((v) => ({ customerId: v.customerId, outcome: v.outcome }))}
-      stats={{ today: todaySales.v, month: monthSales.v, target: target?.salesAmount ?? 0, incentivePct: target?.incentivePct ?? 0 }}
+      stats={{ today: todaySales.v, month: monthSales.v, target: target?.salesAmount ?? 0, incentive }}
     />
   );
 }

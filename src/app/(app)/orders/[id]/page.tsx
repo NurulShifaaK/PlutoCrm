@@ -6,13 +6,15 @@ import { db, t } from "@/db";
 import { requireUser } from "@/lib/auth";
 import { inr, fmtDateTime } from "@/lib/format";
 import { Card, PageHeader, StatusBadge, Badge } from "@/components/ui";
-import { setOrderStatus, makeInvoice } from "../actions";
+import { setOrderStatus, makeInvoice, assignDelivery } from "../actions";
 
 export default async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { company } = await requireUser();
-  const o = await db.query.orders.findFirst({ where: and(eq(t.orders.id, id), eq(t.orders.companyId, company.id)), with: { customer: true, rep: true, invoice: true, items: { with: { product: true } } } });
+  const o = await db.query.orders.findFirst({ where: and(eq(t.orders.id, id), eq(t.orders.companyId, company.id)), with: { customer: true, rep: true, invoice: true, deliveryUser: true, items: { with: { product: true } } } });
   if (!o) notFound();
+  const drivers = await db.query.users.findMany({ where: and(eq(t.users.companyId, company.id), eq(t.users.role, "DELIVERY"), eq(t.users.active, true)) });
+  const tat = o.deliveredAt ? (o.deliveredAt.getTime() - o.createdAt.getTime()) / 3600000 : null;
   const visit = o.visitId ? await db.query.visits.findFirst({ where: eq(t.visits.id, o.visitId) }) : null;
   return (
     <>
@@ -42,7 +44,13 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             <div className="flex justify-between"><dt className="text-ink-soft">Source</dt><dd><StatusBadge s={o.source} /></dd></div>
             <div className="flex justify-between"><dt className="text-ink-soft">Status</dt><dd><StatusBadge s={o.status} /></dd></div>
             {o.notes && <div><dt className="text-ink-soft">Notes</dt><dd className="mt-1">{o.notes}</dd></div>}
+            {o.deliveredAt && <div className="flex justify-between"><dt className="text-ink-soft">Delivered</dt><dd>{fmtDateTime(o.deliveredAt)} {tat != null && <Badge tone={tat <= 48 ? "green" : "red"}>{Math.round(tat)} hrs</Badge>}</dd></div>}
           </dl>
+          <form action={assignDelivery.bind(null, id)} className="mt-4 flex gap-2">
+            <select name="deliveryUserId" defaultValue={o.deliveryUserId ?? ""} className="input h-10"><option value="">Delivery person…</option>{drivers.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select>
+            <button className="pill-dark h-10">Assign</button>
+          </form>
+          {!drivers.length && <p className="text-[11px] text-ink-mute mt-1">Add employees with “Delivery” access in Settings → Team.</p>}
           {visit && (
             <div className="mt-4 rounded-2xl bg-[#F4F5F7] p-3 text-sm">
               <div className="flex items-center gap-2 font-medium"><MapPin size={15} /> Taken during a visit</div>

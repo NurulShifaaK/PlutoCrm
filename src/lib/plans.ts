@@ -27,10 +27,10 @@ const PROMAX: Feature[] = [...PRO, "distributors", "ai", "aiCalls", "multiBranch
 const CUSTOM: Feature[] = [...PROMAX, "api"];
 
 export const PLANS: Record<PlanId, { name: string; price: string; users: string; features: Feature[] }> = {
-  BASIC: { name: "Basic", price: "₹349", users: "5-30 users", features: BASIC },
-  PRO: { name: "Pro", price: "₹699", users: "30-200 users", features: PRO },
-  PROMAX: { name: "Pro Max", price: "₹1,199", users: "200+ users", features: PROMAX },
-  CUSTOM: { name: "Custom", price: "Quote", users: "Enterprise", features: CUSTOM },
+  BASIC: { name: "Basic", price: "One-time licence", users: "Small teams (5–30 people)", features: BASIC },
+  PRO: { name: "Pro", price: "One-time licence", users: "Growing teams (30–200 people)", features: PRO },
+  PROMAX: { name: "Pro Max", price: "One-time licence", users: "Large teams (200+ people)", features: PROMAX },
+  CUSTOM: { name: "Custom", price: "Tailored quote", users: "Enterprises & special workflows", features: CUSTOM },
 };
 
 export function hasFeature(plan: PlanId, f: Feature) {

@@ -12,7 +12,7 @@ export function LoginForm({ demo }: { demo: boolean }) {
     const j = await res.json();
     setBusy(false);
     if (!res.ok) return setErr(j.error ?? "Login failed");
-    window.location.href = j.role === "REP" ? "/rep" : "/";
+    window.location.href = j.home ?? "/";
   }
   return (
     <form onSubmit={submit} className="space-y-4 max-w-sm">

@@ -7,7 +7,7 @@ import { actor, str, numf } from "@/lib/actor";
 import { audit } from "@/lib/audit";
 
 const vals = (f: FormData) => ({
-  sku: str(f, "sku")!, name: str(f, "name")!, category: str(f, "category"), unit: str(f, "unit") ?? "pcs",
+  sku: str(f, "sku")!, name: str(f, "name")!, brand: str(f, "brand"), category: str(f, "category"), unit: str(f, "unit") ?? "pcs",
   price: numf(f, "price"), gstRate: numf(f, "gstRate", 18), stock: Math.round(numf(f, "stock")),
   mustSell: f.get("mustSell") === "on", active: f.get("active") !== "off",
 });

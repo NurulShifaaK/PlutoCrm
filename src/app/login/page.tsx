@@ -9,7 +9,7 @@ export default function LoginPage() {
     <div className="min-h-screen p-3">
       <div className="grid lg:grid-cols-2 min-h-[calc(100vh-24px)] rounded-[28px] bg-white overflow-hidden">
         <div className="flex flex-col justify-center px-8 sm:px-16 py-12">
-          <div className="flex items-center gap-2 mb-12"><Logo /><span className="text-xl font-semibold">Pluto</span></div>
+          <a href="/" className="flex items-center gap-2 mb-12"><Logo /><span className="text-xl font-semibold">Pluto</span></a>
           <h1 className="text-4xl font-semibold tracking-tight leading-tight">Welcome back</h1>
           <p className="text-ink-soft mt-2 mb-8">Sign in to your field-first CRM.</p>
           <LoginForm demo={demo} />

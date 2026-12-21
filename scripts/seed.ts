@@ -3,6 +3,7 @@ import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { db, t } from "../src/db";
 import { sql } from "drizzle-orm";
+import { workflowTemplates, ensureSuperAdmin, sampleIncentiveRules } from "../src/lib/business";
 
 let s = 42;
 const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
@@ -12,29 +13,6 @@ const r2 = (n: number) => Math.round(n * 100) / 100;
 
 async function chunks<T>(rows: T[], size: number, fn: (c: T[]) => Promise<unknown>) {
   for (let i = 0; i < rows.length; i += size) await fn(rows.slice(i, i + size));
-}
-
-// Ready-made automation templates (used in both demo and clean setups)
-function workflowTemplates(C: string, brand: string): (typeof t.workflows.$inferInsert)[] {
-  return [
-    { companyId: C, name: "Order confirmation on WhatsApp", trigger: "ORDER_CREATED", conditions: [], actions: [{ type: "SEND_WHATSAPP", to: "customer", template: `Hi {{customer.name}}, your order {{order.number}} for {{order.total}} is confirmed: {{order.items}}. Thank you! – ${brand}` }] },
-    { companyId: C, name: "Big order alert to manager", trigger: "ORDER_CREATED", conditions: [{ field: "order.total", op: "gt", value: "25000" }], actions: [{ type: "SEND_WHATSAPP", to: "manager", template: "Big order! {{customer.name}} ordered {{order.total}} via {{rep.name}} ({{order.number}})." }] },
-    { companyId: C, name: "Overdue payment follow-up", trigger: "INVOICE_OVERDUE", conditions: [], actions: [
-      { type: "SEND_WHATSAPP", to: "customer", template: "Dear {{customer.name}}, invoice {{invoice.number}} has {{invoice.balance}} pending ({{invoice.daysOverdue}} days overdue). Please pay via UPI. Thank you." },
-      { type: "CREATE_TASK", title: "Collect {{invoice.balance}} from {{customer.name}} ({{invoice.number}})", assignTo: "owner", dueInDays: 2 },
-    ] },
-    { companyId: C, name: "Win back quiet shops", trigger: "CUSTOMER_INACTIVE", conditions: [], actions: [
-      { type: "AI_CALL", to: "customer", script: `Vanakkam {{customer.name}}! This is ${brand}. We noticed you haven't ordered for {{customer.daysSinceOrder}} days. Do you need any stock this week?` },
-      { type: "CREATE_TASK", title: "Visit {{customer.name}} – no order for {{customer.daysSinceOrder}} days", assignTo: "owner", dueInDays: 3 },
-    ] },
-    { companyId: C, name: "Salesman not started by 10 AM", trigger: "REP_NOT_STARTED", conditions: [], actions: [
-      { type: "AI_CALL", to: "rep", script: "Hi {{rep.name}}, your day hasn't started in Pluto yet. Please start your beat." },
-      { type: "SEND_WHATSAPP", to: "manager", template: "{{rep.name}} has not started work yet today." },
-    ] },
-    { companyId: C, name: "Fake visit alert", trigger: "VISIT_FLAGGED", conditions: [], actions: [{ type: "SEND_WHATSAPP", to: "manager", template: "⚠ Suspicious visit: {{rep.name}} at {{customer.name}} – {{visit.reason}}" }] },
-    { companyId: C, name: "Payment thank-you", trigger: "PAYMENT_RECEIVED", conditions: [], actions: [{ type: "SEND_WHATSAPP", to: "customer", template: "Thank you {{customer.name}}! We received {{payment.amount}} for {{invoice.number}}. Balance: {{invoice.balance}}." }] },
-    { companyId: C, name: "New lead follow-up", trigger: "LEAD_CREATED", conditions: [], actions: [{ type: "CREATE_TASK", title: "Call new lead {{lead.name}} ({{lead.source}})", assignTo: "owner", dueInDays: 1 }] },
-  ];
 }
 
 // Clean start: only your company, your admin login and the workflow templates. No demo data.
@@ -51,8 +29,12 @@ async function cleanSetup() {
 
 async function main() {
   const existing = await db.select({ n: sql<number>`count(*)::int` }).from(t.companies);
-  if (existing[0].n > 0) { console.log("Already seeded. Run `npm run db:reset` to start fresh."); process.exit(0); }
-  if (process.env.SEED_DEMO === "false") { await cleanSetup(); process.exit(0); }
+  if (existing[0].n > 0) {
+    const sa = await ensureSuperAdmin();
+    if (sa) console.log(`Platform super admin: ${sa}`);
+    console.log("Already seeded. Run `npm run db:reset` to start fresh."); process.exit(0);
+  }
+  if (process.env.SEED_DEMO === "false") { await cleanSetup(); const sa = await ensureSuperAdmin(); if (sa) console.log(`Platform super admin: ${sa}`); process.exit(0); }
 
   const [company] = await db.insert(t.companies).values({
     name: "Demo Distributors Pvt Ltd", plan: "PROMAX", gstin: "33AAACD1234F1Z5", phone: "9840000000",
@@ -61,11 +43,12 @@ async function main() {
   const C = company.id;
   const hash = await bcrypt.hash("pluto123", 10);
 
-  const [admin] = await db.insert(t.users).values({ companyId: C, name: "Daniel Kumar", email: "admin@pluto.app", phone: "9840011111", passwordHash: hash, role: "ADMIN" }).returning();
-  const [manager] = await db.insert(t.users).values({ companyId: C, name: "Priya Raman", email: "manager@pluto.app", phone: "9840022222", passwordHash: hash, role: "MANAGER", managerId: admin.id }).returning();
+  const [admin] = await db.insert(t.users).values({ companyId: C, name: "Daniel Kumar", email: "admin@pluto.app", phone: "9840011111", passwordHash: hash, role: "ADMIN", designation: "Owner", isSuperAdmin: true }).returning();
+  const [manager] = await db.insert(t.users).values({ companyId: C, name: "Priya Raman", email: "manager@pluto.app", phone: "9840022222", passwordHash: hash, role: "MANAGER", designation: "ASM", managerId: admin.id }).returning();
+  await db.insert(t.users).values({ companyId: C, name: "Ravi Delivery", email: "delivery@pluto.app", phone: "9840044444", passwordHash: hash, role: "DELIVERY", designation: "Delivery Executive", managerId: manager.id });
   const repNames = ["Arun Prakash", "Karthik Selvam", "Meena Devi", "Suresh Babu", "Vignesh Raj"];
   const reps = await db.insert(t.users).values(repNames.map((n, i) => ({
-    companyId: C, name: n, email: `rep${i + 1}@pluto.app`, phone: `98400${33333 + i * 1111}`, passwordHash: hash, role: "REP" as const, managerId: manager.id,
+    companyId: C, name: n, email: `rep${i + 1}@pluto.app`, phone: `98400${33333 + i * 1111}`, passwordHash: hash, role: "REP" as const, designation: "Sales Officer", managerId: manager.id,
   }))).returning();
 
   const prodDefs: [string, string, number, number, boolean][] = [
@@ -79,8 +62,9 @@ async function main() {
     ["Rasam Powder 100g", "Grocery", 40, 5, false], ["Idli Rice 5kg", "Grocery", 320, 5, false],
     ["Groundnut Oil 1L", "Grocery", 195, 5, false], ["Instant Upma Mix 500g", "Grocery", 95, 12, false],
   ];
+  const brands = ["Jayam", "Jayam Coconut", "Ayngaran", "Aishwaryam"];
   const products = await db.insert(t.products).values(prodDefs.map(([name, cat, price, gst, must], i) => ({
-    companyId: C, sku: `SKU-${String(i + 1).padStart(3, "0")}`, name, category: cat, price, gstRate: gst, stock: int(200, 1500), mustSell: must, unit: "pcs",
+    companyId: C, sku: `SKU-${String(i + 1).padStart(3, "0")}`, name, category: cat, brand: brands[i % brands.length], price, gstRate: gst, stock: int(200, 1500), mustSell: must, unit: "pcs",
   }))).returning();
 
   const areas: [string, number, number][] = [
@@ -180,7 +164,7 @@ async function main() {
         const at = new Date(clock + 5 * 60000);
         const total = r2(sub + tax);
         oseq++;
-        orderRows.push({ id: oid, companyId: C, number: `SO-${String(oseq).padStart(5, "0")}`, customerId: cu.id, repId: rep.id, visitId: vid, source: "FIELD", status: d > 2 ? "DELIVERED" : "CONFIRMED", subtotal: r2(sub), tax: r2(tax), total, createdAt: at });
+        orderRows.push({ id: oid, companyId: C, number: `SO-${String(oseq).padStart(5, "0")}`, customerId: cu.id, repId: rep.id, visitId: vid, source: "FIELD", status: d > 2 ? "DELIVERED" : "CONFIRMED", deliveredAt: d > 2 ? new Date(at.getTime() + int(6, 60) * 3600000) : null, subtotal: r2(sub), tax: r2(tax), total, createdAt: at });
         lastOrder.set(cu.id, at);
         iseq++;
         const iid = crypto.randomUUID();
@@ -235,6 +219,7 @@ async function main() {
 
   // Workflow templates
   await db.insert(t.workflows).values(workflowTemplates(C, "Demo Distributors"));
+  await db.insert(t.incentiveRules).values(sampleIncentiveRules(C));
 
   // Some outbox history
   const msgs: (typeof t.messages.$inferInsert)[] = [];

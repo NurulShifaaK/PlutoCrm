@@ -13,7 +13,8 @@ export default async function Upgrade({ searchParams }: { searchParams: Promise<
       <span className="mx-auto h-14 w-14 rounded-full bg-brand-soft text-brand flex items-center justify-center"><Lock size={22} /></span>
       <h1 className="text-2xl font-semibold mt-4">{FEATURES[f]}</h1>
       <p className="text-ink-soft mt-2">This feature is part of the <b>{PLANS[need].name}</b> plan. You’re on <b>{PLANS[company.plan].name}</b>.</p>
-      <Link href="/settings#plan" className="pill-primary mt-6">See plans</Link>
+      <p className="text-sm text-ink-mute mt-2">Contact your Pluto provider to upgrade.</p>
+      <Link href="/settings#plan" className="pill-primary mt-6">See my plan</Link>
     </div>
   );
 }

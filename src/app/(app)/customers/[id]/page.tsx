@@ -13,7 +13,7 @@ import { messageCustomer, addCustomerNote } from "../actions";
 
 export default async function CustomerPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { company } = await requireUser();
+  const { company, user } = await requireUser();
   const c = await db.query.customers.findFirst({ where: and(eq(t.customers.id, id), eq(t.customers.companyId, company.id)), with: { owner: true } });
   if (!c) notFound();
   const [orders, invoices, visits, acts, msgs] = await Promise.all([
@@ -34,7 +34,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
     <>
       <PageHeader title={c.name} crumbs={["Sales", "Customers", c.city ?? ""]}>
         {c.phone && <a href={`tel:${c.phone}`} className="pill-ghost"><Phone size={15} /> Call</a>}
-        <Link href={`/customers/${id}/edit`} className="pill-ghost"><Pencil size={15} /> Edit</Link>
+        {user.role === "ADMIN" && <Link href={`/customers/${id}/edit`} className="pill-ghost"><Pencil size={15} /> Edit</Link>}
         <Link href={`/orders/new?customerId=${id}`} className="pill-primary"><ShoppingBag size={15} /> New order</Link>
       </PageHeader>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">

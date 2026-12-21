@@ -15,7 +15,7 @@ const tabs = [
 
 const mobileLinks = [
   ["/", "Overview"], ["/leads", "Leads"], ["/customers", "Customers"], ["/orders", "Orders"], ["/invoices", "Invoices"], ["/products", "Products"],
-  ["/field/beats", "Beats"], ["/field/visits", "Visits"], ["/field/map", "Live Map"], ["/targets", "Targets"], ["/automation", "Workflows"],
+  ["/field/beats", "Beats"], ["/field/visits", "Visits"], ["/field/map", "Live Map"], ["/targets", "Targets & Incentives"], ["/automation", "Workflows"],
   ["/messages", "WhatsApp & Calls"], ["/tasks", "Tasks"], ["/reports", "Reports"], ["/import", "Import"], ["/settings", "Settings"],
 ];
 

@@ -3,14 +3,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
 import {
-  LayoutGrid, Users, Store, ShoppingBag, FileText, Package, Route, MapPin, Map, Target,
+  LayoutGrid, Users, Store, Building2, ShoppingBag, FileText, Package, Route, MapPin, Map, Target,
   Workflow, MessageCircle, ListChecks, BarChart3, Upload, Settings, Lock, ArrowUpRight, Smartphone, ChevronDown,
 } from "lucide-react";
 import { Logo } from "./Logo";
 
 type Item = { href: string; label: string; icon: React.ElementType; locked?: boolean };
 
-export function Sidebar({ firstName, locked, plan }: { firstName: string; locked: string[]; plan: string }) {
+export function Sidebar({ firstName, locked, plan, superAdmin, isAdmin }: { firstName: string; locked: string[]; plan: string; superAdmin?: boolean; isAdmin?: boolean }) {
   const path = usePathname();
   const L = (href: string) => locked.includes(href);
   const sections: { title: string; items: Item[] }[] = [
@@ -26,7 +26,7 @@ export function Sidebar({ firstName, locked, plan }: { firstName: string; locked
       { href: "/field/beats", label: "Beats & Routes", icon: Route, locked: L("/field/beats") },
       { href: "/field/visits", label: "Visits", icon: MapPin },
       { href: "/field/map", label: "Live Map", icon: Map, locked: L("/field/map") },
-      { href: "/targets", label: "Targets", icon: Target, locked: L("/targets") },
+      { href: "/targets", label: "Targets & Incentives", icon: Target, locked: L("/targets") },
     ] },
     { title: "Automate", items: [
       { href: "/automation", label: "Workflows", icon: Workflow },
@@ -35,8 +35,9 @@ export function Sidebar({ firstName, locked, plan }: { firstName: string; locked
     ] },
     { title: "Insights", items: [
       { href: "/reports", label: "Reports", icon: BarChart3 },
-      { href: "/import", label: "Import Data", icon: Upload },
+      ...(isAdmin ? [{ href: "/import", label: "Import Excel", icon: Upload }] : []),
       { href: "/settings", label: "Settings", icon: Settings },
+      ...(superAdmin ? [{ href: "/platform", label: "Platform admin", icon: Building2 }] : []),
     ] },
   ];
   const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
@@ -76,7 +77,7 @@ export function Sidebar({ firstName, locked, plan }: { firstName: string; locked
         ))}
       </nav>
       {plan === "BASIC" || plan === "PRO" ? (
-        <Link href="/settings#plan" className="mt-6 block rounded-[22px] bg-brand p-4 text-white relative overflow-hidden">
+        <Link href="/upgrade?feature=ai" className="mt-6 block rounded-[22px] bg-brand p-4 text-white relative overflow-hidden">
           <div className="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-white/10" />
           <div className="text-[19px] font-semibold leading-tight">Unlock<br />Pro Max</div>
           <div className="text-[11px] text-white/70 mt-1">AI calls, AI routes, distributors</div>

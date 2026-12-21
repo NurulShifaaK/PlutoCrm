@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { and, asc, desc, eq, ilike, isNull, lt, or, sql } from "drizzle-orm";
-import { Plus, Download } from "lucide-react";
+import { Plus, Download, Pencil, Upload } from "lucide-react";
 import { db, t } from "@/db";
 import { requireUser } from "@/lib/auth";
 import { inr, fmtDate } from "@/lib/format";
 import { PageHeader, Card, Badge, SearchBox, Tabs } from "@/components/ui";
 
 export default async function Customers({ searchParams }: { searchParams: Promise<{ q?: string; filter?: string; city?: string }> }) {
-  const { company } = await requireUser();
+  const { company, user } = await requireUser();
+  const isAdmin = user.role === "ADMIN";
   const { q, filter, city } = await searchParams;
   const cutoff = new Date(Date.now() - company.inactiveDays * 86400000);
   const where = and(
@@ -31,6 +32,7 @@ export default async function Customers({ searchParams }: { searchParams: Promis
           {filter && <input type="hidden" name="filter" value={filter} />}
           <button className="pill-dark">Go</button></form>
         <a href="/api/export/customers" className="pill-ghost"><Download size={15} /> Export</a>
+        {isAdmin && <Link href="/import" className="pill-ghost"><Upload size={15} /> Import Excel</Link>}
         <Link href="/customers/new" className="pill-primary"><Plus size={16} /> New customer</Link>
       </PageHeader>
       <Tabs active={filter === "at-risk" ? "Going quiet" : filter === "distributors" ? "Distributors" : filter === "no-gps" ? "No GPS pin" : "All"} items={[
@@ -51,7 +53,7 @@ export default async function Customers({ searchParams }: { searchParams: Promis
                     <td><span className={quiet ? "text-[#C42B2B]" : ""}>{fmtDate(c.lastOrderAt)}</span></td>
                     <td className="text-right">{inr(sales90)}</td>
                     <td className="text-right font-semibold">{outstanding > 0 ? inr(outstanding) : "—"}</td>
-                    <td className="text-right space-x-1">{c.type === "DISTRIBUTOR" && <Badge tone="violet">Distributor</Badge>}{quiet && <Badge tone="red">Quiet</Badge>}{c.creditLimit > 0 && outstanding > c.creditLimit && <Badge tone="amber">Over limit</Badge>}</td>
+                    <td className="text-right space-x-1 whitespace-nowrap">{isAdmin && <Link href={`/customers/${c.id}/edit`} title="Edit" className="icon-btn h-8 w-8 align-middle"><Pencil size={13} /></Link>}{c.type === "DISTRIBUTOR" && <Badge tone="violet">Distributor</Badge>}{quiet && <Badge tone="red">Quiet</Badge>}{c.creditLimit > 0 && outstanding > c.creditLimit && <Badge tone="amber">Over limit</Badge>}</td>
                   </tr>
                 );
               })}

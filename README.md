@@ -60,6 +60,30 @@ Ports used on your PC: **3100** (app) and **5433** (database), so they don't cla
 
 ---
 
+## Platform admin (selling Pluto to many businesses)
+
+- The **platform super admin** is `SUPERADMIN_EMAIL` if set, otherwise the first admin of the oldest business. They see **Platform admin** in the sidebar (`/platform`).
+- **Create a business**: business details + their admin login + plan + one-time price (or tick *free*). An invoice is created automatically.
+- **Invoices & receipts**: edit lines, prices, discount and GST at any time; mark paid (method, UTR) to turn the printout into a payment receipt; or mark free.
+- **Open their CRM** to set things up for them; a banner lets you go back to the platform.
+- Untick **Active** to block all logins of a business. Only the platform admin can change a business's plan.
+- There is no public sign-up: the landing page at `/` only has **Log in** and **Book a demo** (set `CONTACT_PHONE` / `CONTACT_EMAIL`).
+
+## Roles
+
+| Access level | Typical designations | Uses |
+|---|---|---|
+| Admin | Owner, Admin Staff | Everything, settings, incentive rules, Excel import, editing customers |
+| Manager | ASM, Area Manager | Office screens (no settings / imports / customer edits) |
+| Field sales | Sales Officer | Salesman mobile app (`/rep`) |
+| Delivery | Delivery Executive | Delivery mobile app (`/delivery`) |
+
+Designations are free text, and incentive rules can target a single designation.
+
+## Incentives
+
+Targets & Incentives → **Incentive rules**. Rule types: % of sales of a brand/category/product, fixed bonus at a sales target, % on every ₹1 lakh above target, slab per N-day period, attendance (full / 1 day leave), collection %, on-time delivery (hours), and manual (admin approves). **Payouts** shows each person's incentive with the calculation, live, and **Payout sheet** downloads it for payroll. "Load sample policy" adds the Jayam sheet rules; products need a **Brand**.
+
 ## 2. What's inside
 
 ### Office (admin / manager)

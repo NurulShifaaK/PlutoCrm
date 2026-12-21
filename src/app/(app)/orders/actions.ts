@@ -19,9 +19,17 @@ export async function submitOrder(payload: { customerId: string; repId: string |
 
 export async function setOrderStatus(id: string, status: "CONFIRMED" | "DELIVERED" | "CANCELLED") {
   const a = await actor();
-  await db.update(t.orders).set({ status }).where(and(eq(t.orders.id, id), eq(t.orders.companyId, a.companyId)));
+  await db.update(t.orders).set({ status, ...(status === "DELIVERED" ? { deliveredAt: new Date() } : {}) }).where(and(eq(t.orders.id, id), eq(t.orders.companyId, a.companyId)));
   if (status === "CANCELLED") await db.update(t.invoices).set({ status: "CANCELLED" }).where(and(eq(t.invoices.orderId, id), eq(t.invoices.paid, 0)));
   await audit(a.companyId, a.userId, "status", "order", id, { status });
+  revalidatePath(`/orders/${id}`);
+}
+
+export async function assignDelivery(id: string, f: FormData) {
+  const a = await actor();
+  const uid = String(f.get("deliveryUserId") || "") || null;
+  await db.update(t.orders).set({ deliveryUserId: uid }).where(and(eq(t.orders.id, id), eq(t.orders.companyId, a.companyId)));
+  await audit(a.companyId, a.userId, "assign_delivery", "order", id, { uid });
   revalidatePath(`/orders/${id}`);
 }
 

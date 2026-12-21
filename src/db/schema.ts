@@ -9,7 +9,7 @@ const id = () => text("id").primaryKey().$defaultFn(() => crypto.randomUUID());
 const created = () => timestamp("created_at", { withTimezone: true }).defaultNow().notNull();
 
 export const planEnum = pgEnum("plan", ["BASIC", "PRO", "PROMAX", "CUSTOM"]);
-export const roleEnum = pgEnum("role", ["ADMIN", "MANAGER", "REP"]);
+export const roleEnum = pgEnum("role", ["ADMIN", "MANAGER", "REP", "DELIVERY"]);
 export const leadStatusEnum = pgEnum("lead_status", ["NEW", "CONTACTED", "QUALIFIED", "PROPOSAL", "WON", "LOST"]);
 export const customerTypeEnum = pgEnum("customer_type", ["RETAILER", "DISTRIBUTOR", "BUSINESS"]);
 export const orderStatusEnum = pgEnum("order_status", ["DRAFT", "CONFIRMED", "DELIVERED", "CANCELLED"]);
@@ -36,6 +36,8 @@ export const companies = pgTable("companies", {
   aiMinutesAllowance: integer("ai_minutes_allowance").default(200).notNull(),
   orderSeq: integer("order_seq").default(0).notNull(),
   invoiceSeq: integer("invoice_seq").default(0).notNull(),
+  active: boolean("active").default(true).notNull(),
+  notes: text("notes"),
   createdAt: created(),
 });
 
@@ -47,6 +49,8 @@ export const users = pgTable("users", {
   phone: text("phone"),
   passwordHash: text("password_hash").notNull(),
   role: roleEnum("role").default("REP").notNull(),
+  designation: text("designation"),
+  isSuperAdmin: boolean("is_super_admin").default(false).notNull(),
   managerId: text("manager_id"),
   active: boolean("active").default(true).notNull(),
   lastLat: doublePrecision("last_lat"),
@@ -100,6 +104,7 @@ export const products = pgTable("products", {
   companyId: text("company_id").notNull().references(() => companies.id, { onDelete: "cascade" }),
   sku: text("sku").notNull(),
   name: text("name").notNull(),
+  brand: text("brand"),
   category: text("category"),
   unit: text("unit").default("pcs").notNull(),
   price: doublePrecision("price").notNull(),
@@ -145,6 +150,8 @@ export const orders = pgTable("orders", {
   total: doublePrecision("total").default(0).notNull(),
   notes: text("notes"),
   clientId: text("client_id"),
+  deliveryUserId: text("delivery_user_id").references(() => users.id),
+  deliveredAt: timestamp("delivered_at", { withTimezone: true }),
   createdAt: created(),
 }, (t) => [
   uniqueIndex("orders_number_uq").on(t.companyId, t.number),
@@ -309,6 +316,54 @@ export const auditLogs = pgTable("audit_logs", {
   createdAt: created(),
 }, (t) => [index("audit_company_idx").on(t.companyId, t.createdAt)]);
 
+// ---------- Incentives ----------
+// type: PRODUCT_PCT | TARGET_BONUS | ABOVE_TARGET_PCT | SLAB | ATTENDANCE | COLLECTION | DELIVERY_TAT | MANUAL
+export const incentiveRules = pgTable("incentive_rules", {
+  id: id(),
+  companyId: text("company_id").notNull().references(() => companies.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  type: text("type").notNull(),
+  appliesTo: text("applies_to").default("SALES").notNull(), // ALL | SALES | DELIVERY | ADMIN | MANAGER | designation:<name>
+  scopeType: text("scope_type").default("ALL").notNull(),   // ALL | BRAND | CATEGORY | PRODUCT
+  scopeValue: text("scope_value"),
+  pct: doublePrecision("pct"),            // % of sales value
+  amount: doublePrecision("amount"),      // fixed amount
+  threshold: doublePrecision("threshold"),// sales target / collection % / delivery hours
+  partialAmount: doublePrecision("partial_amount"), // e.g. attendance with 1 day leave
+  windowDays: integer("window_days"),     // slab period, e.g. 10 days
+  split: text("split"),                   // e.g. "50,25,25"
+  active: boolean("active").default(true).notNull(),
+  sortOrder: integer("sort_order").default(0).notNull(),
+  createdAt: created(),
+}, (t) => [index("incentive_rules_company_idx").on(t.companyId)]);
+
+export const incentiveAwards = pgTable("incentive_awards", {
+  id: id(),
+  ruleId: text("rule_id").notNull().references(() => incentiveRules.id, { onDelete: "cascade" }),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  month: text("month").notNull(),
+  approved: boolean("approved").default(true).notNull(),
+}, (t) => [uniqueIndex("incentive_awards_uq").on(t.ruleId, t.userId, t.month)]);
+
+// ---------- Platform (super admin) billing ----------
+export type PlatformItem = { description: string; qty: number; price: number };
+export const platformInvoices = pgTable("platform_invoices", {
+  id: id(),
+  number: text("number").notNull(),
+  companyId: text("company_id").notNull().references(() => companies.id, { onDelete: "cascade" }),
+  issueDate: timestamp("issue_date", { withTimezone: true }).defaultNow().notNull(),
+  items: jsonb("items").$type<PlatformItem[]>().default([]).notNull(),
+  discount: doublePrecision("discount").default(0).notNull(),
+  taxPct: doublePrecision("tax_pct").default(18).notNull(),
+  total: doublePrecision("total").default(0).notNull(),
+  status: text("status").default("UNPAID").notNull(), // UNPAID | PAID | FREE | CANCELLED
+  paidAt: timestamp("paid_at", { withTimezone: true }),
+  paymentMethod: text("payment_method"),
+  reference: text("reference"),
+  notes: text("notes"),
+  createdAt: created(),
+}, (t) => [uniqueIndex("platform_invoices_number_uq").on(t.number)]);
+
 export type WfCondition = { field: string; op: "eq" | "neq" | "gt" | "lt" | "contains"; value: string };
 export type WfAction =
   | { type: "SEND_WHATSAPP"; to: "customer" | "rep" | "manager"; template: string; category?: "UTILITY" | "MARKETING" }
@@ -317,7 +372,7 @@ export type WfAction =
   | { type: "SET_LEAD_STATUS"; status: string };
 
 // ---------- relations (used by db.query.*) ----------
-export const companiesRelations = relations(companies, ({ many }) => ({ users: many(users) }));
+export const companiesRelations = relations(companies, ({ many }) => ({ users: many(users), platformInvoices: many(platformInvoices) }));
 export const usersRelations = relations(users, ({ one }) => ({
   company: one(companies, { fields: [users.companyId], references: [companies.id] }),
   manager: one(users, { fields: [users.managerId], references: [users.id] }),
@@ -335,6 +390,7 @@ export const productsRelations = relations(products, ({ many }) => ({ items: man
 export const ordersRelations = relations(orders, ({ one, many }) => ({
   customer: one(customers, { fields: [orders.customerId], references: [customers.id] }),
   rep: one(users, { fields: [orders.repId], references: [users.id] }),
+  deliveryUser: one(users, { fields: [orders.deliveryUserId], references: [users.id] }),
   items: many(orderItems),
   invoice: one(invoices, { fields: [orders.id], references: [invoices.orderId] }),
 }));
@@ -376,6 +432,13 @@ export const activitiesRelations = relations(activities, ({ one }) => ({
 export const workflowsRelations = relations(workflows, ({ many }) => ({ runs: many(workflowRuns) }));
 export const workflowRunsRelations = relations(workflowRuns, ({ one }) => ({
   workflow: one(workflows, { fields: [workflowRuns.workflowId], references: [workflows.id] }),
+}));
+export const incentiveRulesRelations = relations(incentiveRules, ({ many }) => ({ awards: many(incentiveAwards) }));
+export const incentiveAwardsRelations = relations(incentiveAwards, ({ one }) => ({
+  rule: one(incentiveRules, { fields: [incentiveAwards.ruleId], references: [incentiveRules.id] }),
+}));
+export const platformInvoicesRelations = relations(platformInvoices, ({ one }) => ({
+  company: one(companies, { fields: [platformInvoices.companyId], references: [companies.id] }),
 }));
 export const attendancesRelations = relations(attendances, ({ one }) => ({
   user: one(users, { fields: [attendances.userId], references: [users.id] }),

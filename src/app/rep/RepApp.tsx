@@ -10,7 +10,7 @@ type Op = { opId: string; type: string; [k: string]: unknown };
 type Props = {
   me: { name: string; role: string }; company: { name: string; ai: boolean }; date: string; started: boolean;
   stops: Shop[]; shops: Shop[]; products: Product[]; serverVisits: { customerId: string; outcome: string | null }[];
-  stats: { today: number; month: number; target: number; incentivePct: number };
+  stats: { today: number; month: number; target: number; incentive: number };
 };
 
 const inr = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
@@ -95,7 +95,7 @@ export function RepApp(p: Props) {
   const today = Math.max(p.stats.today, todayLocal);
   const month = p.stats.month + Math.max(0, todayLocal - p.stats.today);
   const pct = p.stats.target ? (month / p.stats.target) * 100 : 0;
-  const incentive = pct >= 100 ? (month * p.stats.incentivePct) / 100 : pct >= 80 ? (month * p.stats.incentivePct) / 200 : 0;
+  const incentive = p.stats.incentive; // calculated by the incentive rules on the server
 
   async function startDay() {
     const pos = await getPosition();

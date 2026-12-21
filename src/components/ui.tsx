@@ -63,11 +63,12 @@ export const statusTone: Record<string, keyof typeof tones> = {
   UNPAID: "amber", PARTIAL: "violet", PAID: "green", OVERDUE: "red",
   ORDER: "green", NO_ORDER: "gray", COLLECTION: "blue", SHOP_CLOSED: "amber",
   OPEN: "blue", DONE: "green", SENT: "green", LOGGED: "gray", FAILED: "red", QUEUED: "amber",
-  HIGH: "red", NORMAL: "gray", ADMIN: "dark", MANAGER: "violet", REP: "blue",
+  HIGH: "red", NORMAL: "gray", ADMIN: "dark", MANAGER: "violet", REP: "blue", DELIVERY: "amber", FREE: "green",
 };
 export function StatusBadge({ s }: { s: string | null | undefined }) {
   if (!s) return <span className="text-ink-mute">—</span>;
-  return <Badge tone={statusTone[s] ?? "gray"}>{s.replace(/_/g, " ").toLowerCase().replace(/^\w/, (c) => c.toUpperCase())}</Badge>;
+  const label = ({ REP: "Field sales", DELIVERY: "Delivery" } as Record<string, string>)[s] ?? s.replace(/_/g, " ").toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
+  return <Badge tone={statusTone[s] ?? "gray"}>{label}</Badge>;
 }
 
 export function Stat({ label, value, sub, tone }: { label: string; value: ReactNode; sub?: ReactNode; tone?: "up" | "down" }) {

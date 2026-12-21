@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { and, eq } from "drizzle-orm";
 import { db, t } from "@/db";
-import { actor, str, numf } from "@/lib/actor";
+import { actor, adminActor, str, numf } from "@/lib/actor";
 import { activity, audit } from "@/lib/audit";
 import { sendWhatsApp, placeAiCall } from "@/lib/messaging";
 import { hasFeature, type PlanId } from "@/lib/plans";
@@ -27,7 +27,7 @@ export async function createCustomer(f: FormData) {
 }
 
 export async function updateCustomer(id: string, f: FormData) {
-  const a = await actor();
+  const a = await adminActor();
   await db.update(t.customers).set(values(f)).where(and(eq(t.customers.id, id), eq(t.customers.companyId, a.companyId)));
   await audit(a.companyId, a.userId, "update", "customer", id);
   redirect(`/customers/${id}`);
