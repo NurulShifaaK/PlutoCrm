@@ -102,3 +102,17 @@ body { font-feature-settings: "ss01"; -webkit-font-smoothing: antialiased; }
 .in .lp-barx { transform: scaleX(1); }
 @media (prefers-reduced-motion: reduce) { .lp-barx { transform: none !important; transition: none !important; } }
 .lp-fadeword-ink { background: linear-gradient(90deg, #111318 0%, rgba(17,19,24,.9) 35%, rgba(17,19,24,.18) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* ---------- photo hero / image sections ---------- */
+.lp-kb { animation: lp-kb 9s ease-out both; }
+@keyframes lp-kb { from { transform: scale(1.14) translate(1.5%, 1%); } to { transform: scale(1) translate(0,0); } }
+.lp-img-zoom img { transition: transform 1.2s cubic-bezier(.2,.8,.2,1); }
+.lp-img-zoom:hover img { transform: scale(1.07); }
+.lp-glass { background: rgba(255,255,255,.14); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,.25); }
+.lp-clip { clip-path: inset(12% 12% 12% 12% round 28px); transition: clip-path 1.4s cubic-bezier(.2,.8,.2,1); }
+.in .lp-clip, .lp-clip.in { clip-path: inset(0 0 0 0 round 28px); }
+.lp-faq summary { list-style: none; cursor: pointer; }
+.lp-faq summary::-webkit-details-marker { display: none; }
+.lp-faq[open] .lp-plus { transform: rotate(45deg); }
+.lp-plus { transition: transform .3s; }
+@media (prefers-reduced-motion: reduce) { .lp-kb { animation: none !important; } .lp-clip { clip-path: none !important; } }

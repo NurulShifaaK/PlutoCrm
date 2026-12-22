@@ -147,3 +147,85 @@ export function Ticker({ items }: { items: string[] }) {
     </div>
   );
 }
+
+export type PhotoSlide = { img: string; pos?: string; kicker: string; line1: string; line2: string; text: string; card?: ReactNode };
+
+/** Full-bleed photo slides (like the reference): photo slowly zooms, words rise in, last word fades. */
+export function PhotoHero({ slides, interval = 6500, children }: { slides: PhotoSlide[]; interval?: number; children?: ReactNode }) {
+  const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setMounted(true), 60); return () => clearTimeout(t); }, []);
+  useEffect(() => {
+    if (paused) return;
+    const t = setTimeout(() => setI((x) => (x + 1) % slides.length), interval);
+    return () => clearTimeout(t);
+  }, [i, paused, interval, slides.length]);
+  return (
+    <div className="absolute inset-0" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+      {slides.map((s, k) => (
+        <div key={k} className={`absolute inset-0 overflow-hidden transition-opacity duration-1000 ${k === i ? "opacity-100" : "opacity-0"}`} aria-hidden={k !== i}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img key={k === i ? `on-${i}` : `off-${k}`} src={s.img} alt="" loading={k === 0 ? "eager" : "lazy"} className={`absolute inset-0 h-full w-full object-cover ${k === i ? "lp-kb" : ""}`} style={{ objectPosition: s.pos || "center" }} />
+        </div>
+      ))}
+      <div className="absolute inset-0 bg-gradient-to-r from-[#06122e]/90 via-[#0b1f55]/60 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#06122e]/80 via-transparent to-[#06122e]/30" />
+      <div className="relative z-10 h-full flex flex-col">
+        {children}
+        <div className="flex-1 grid lg:grid-cols-[1.2fr_1fr] gap-8 items-end px-6 md:px-12 pb-10">
+          <div className="relative min-h-[330px] md:min-h-[360px]">
+            {slides.map((s, k) => {
+              const on = k === i && mounted;
+              return (
+                <div key={k} className={`absolute inset-x-0 bottom-0 ${on ? "in" : ""} ${k === i ? "" : "pointer-events-none"}`}>
+                  <div className="lp-word"><span className="text-white/80 text-sm font-medium tracking-wide" style={{ "--d": "0ms" } as CSSProperties}>{s.kicker}</span></div>
+                  <h1 className="text-white font-semibold uppercase tracking-tight leading-[0.95] text-[40px] sm:text-[56px] md:text-[70px] xl:text-[84px] mt-3">
+                    <span className="block"><Words text={s.line1} start={120} /></span>
+                    <span className="block"><Words text={s.line2} start={120 + s.line1.split(" ").length * 80} fadeFrom={Math.max(1, s.line2.split(" ").length - 1)} /></span>
+                  </h1>
+                  <div className="lp-word mt-5 max-w-lg"><span className="text-white/85 text-base md:text-lg whitespace-normal" style={{ "--d": "700ms" } as CSSProperties}>{s.text}</span></div>
+                </div>
+              );
+            })}
+          </div>
+          <div className="hidden lg:flex justify-end relative min-h-[200px]">
+            {slides.map((s, k) => (
+              <div key={k} className={`absolute bottom-0 right-0 transition-all duration-700 ${k === i && mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6 pointer-events-none"}`} style={{ transitionDelay: k === i ? "600ms" : "0ms" }}>{s.card}</div>
+            ))}
+          </div>
+        </div>
+        <div className="flex items-center gap-4 px-6 md:px-12 pb-8">
+          <div className="flex gap-2 w-full max-w-sm">
+            {slides.map((_, k) => (
+              <button key={k} onClick={() => setI(k)} aria-label={`Show slide ${k + 1}`} className="flex-1 h-1.5 rounded-full bg-white/25 overflow-hidden">
+                <span key={`${i}-${k}`} className="block h-full bg-white rounded-full" style={{ width: k < i ? "100%" : k > i ? "0%" : undefined, animation: k === i ? `lp-progress ${interval}ms linear forwards` : undefined, animationPlayState: paused ? "paused" : "running" }} />
+              </button>
+            ))}
+          </div>
+          <span className="text-white/70 text-sm tabular-nums whitespace-nowrap">0{i + 1} / 0{slides.length}</span>
+        </div>
+      </div>
+      <style>{`@keyframes lp-progress { from { width: 0% } to { width: 100% } }`}</style>
+    </div>
+  );
+}
+
+/** Image that "opens up" from a smaller rounded window when scrolled into view. */
+export function ClipImage({ src, alt, className = "", pos }: { src: string; alt: string; className?: string; pos?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [inView, setIn] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setIn(true); io.disconnect(); } }, { threshold: 0.2 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div ref={ref} className={`lp-clip overflow-hidden ${inView ? "in" : ""} ${className}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt={alt} loading="lazy" className={`h-full w-full object-cover transition-transform duration-[1600ms] ${inView ? "scale-100" : "scale-125"}`} style={{ objectPosition: pos || "center" }} />
+    </div>
+  );
+}
