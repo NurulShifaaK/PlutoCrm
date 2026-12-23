@@ -25,7 +25,9 @@ function totals(items: PlatformItem[], discount: number, taxPct: number) {
   return Math.round((taxable + (taxable * (taxPct || 0)) / 100) * 100) / 100;
 }
 
-export async function createBusinessAction(_: unknown, f: FormData) {
+export type CreateBusinessState = { error?: string; ok?: boolean; companyId?: string; businessName?: string; adminName?: string; adminEmail?: string } | null;
+
+export async function createBusinessAction(_: unknown, f: FormData): Promise<CreateBusinessState> {
   const s = await superActor();
   let companyId: string;
   try {
@@ -46,7 +48,8 @@ export async function createBusinessAction(_: unknown, f: FormData) {
   } catch (e) {
     return { error: e instanceof Error ? e.message : "Failed" };
   }
-  redirect(`/platform/businesses/${companyId}`);
+  revalidatePath("/platform");
+  return { ok: true, companyId, businessName: str(f, "name")!, adminName: str(f, "adminName")!, adminEmail: str(f, "adminEmail")!.toLowerCase() };
 }
 
 export async function updateBusiness(id: string, f: FormData) {
@@ -122,4 +125,14 @@ export async function deleteInvoice(id: string) {
   const inv = await db.query.platformInvoices.findFirst({ where: eq(t.platformInvoices.id, id) });
   await db.delete(t.platformInvoices).where(and(eq(t.platformInvoices.id, id)));
   redirect(inv ? `/platform/businesses/${inv.companyId}` : "/platform/invoices");
+}
+
+/** Reset an admin password and return ok, so the page can show the new login details to share. */
+export async function resetPasswordShare(userId: string, _: unknown, f: FormData): Promise<{ ok?: boolean; error?: string; password?: string } | null> {
+  try {
+    await resetPassword(userId, f);
+    return { ok: true, password: str(f, "password") ?? "" };
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Failed" };
+  }
 }

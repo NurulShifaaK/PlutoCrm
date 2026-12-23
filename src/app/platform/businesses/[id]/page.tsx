@@ -6,7 +6,8 @@ import { db, t } from "@/db";
 import { requireSuperAdmin } from "@/lib/auth";
 import { inr, fmtDate } from "@/lib/format";
 import { Card, PageHeader, StatusBadge, Badge, Field } from "@/components/ui";
-import { updateBusiness, resetPassword, openAsAdmin } from "../../actions";
+import { updateBusiness, openAsAdmin } from "../../actions";
+import { ResetLogin } from "../../ResetLogin";
 
 export default async function BusinessPage({ params }: { params: Promise<{ id: string }> }) {
   await requireSuperAdmin();
@@ -40,6 +41,11 @@ export default async function BusinessPage({ params }: { params: Promise<{ id: s
           </form>
         </Card>
         <div className="space-y-4">
+          {(() => { const a = users.find((u) => u.role === "ADMIN"); return a ? (
+            <Card title="Login details to share">
+              <ResetLogin userId={a.id} businessName={c.name} adminName={a.name} email={a.email} phone={c.phone} />
+            </Card>
+          ) : null; })()}
           <Card title="Invoices & receipts">
             {invoices.map((i) => (
               <Link key={i.id} href={`/platform/invoices/${i.id}`} className="flex items-center justify-between py-2 border-b border-[#F0F1F3] last:border-0 hover:text-brand">
@@ -53,9 +59,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ id: s
             <div className="space-y-3">{users.map((u) => (
               <div key={u.id}>
                 <div className="flex items-center justify-between text-sm"><span><b>{u.name}</b> <span className="text-ink-mute text-xs">{u.email}</span></span><StatusBadge s={u.role} /></div>
-                {u.role === "ADMIN" && (
-                  <form action={resetPassword.bind(null, u.id)} className="flex gap-2 mt-1.5"><input name="password" placeholder="New password" minLength={6} className="input h-9" /><button className="pill-ghost h-9 text-xs">Reset</button></form>
-                )}
+                
               </div>
             ))}</div>
           </Card>

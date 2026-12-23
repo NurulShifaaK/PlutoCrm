@@ -1,465 +1,352 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { ArrowUpRight, Check, X, Plus, MapPin, Store, Warehouse, Wheat, Package, Route, ShieldCheck, MessageCircle, Phone, FileText, Users, Upload, BarChart3, Truck, WifiOff, Award, Camera, IndianRupee, Bell, Navigation } from "lucide-react";
+import {
+  ArrowUpRight, Check, ChevronRight, Plus, MapPin, Camera, ShoppingCart, Navigation, WifiOff, TrendingUp,
+  Users, FileText, Route, ShieldCheck, Award, Truck, MessageCircle, Upload, Store, Warehouse, Wheat, Milk, CupSoda, Boxes, Phone, Mail,
+} from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { PLANS, FEATURES, type PlanId } from "@/lib/plans";
-import { PhotoHero, ClipImage, Reveal, Words, Counter, Tilt, RotatingWord, Ticker, type PhotoSlide } from "./Motion";
+import { Reveal, Counter } from "./Motion";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Pluto CRM – Office + field sales in one simple app" };
 
-const features = [
-  { icon: Users, title: "Leads & customers", text: "Every shop, distributor and lead with history, outstanding and follow-ups." },
-  { icon: FileText, title: "Orders & GST invoices", text: "Orders from office, field or WhatsApp become GST invoices and payment reminders." },
-  { icon: WifiOff, title: "Salesman app that works offline", text: "Beat list, GPS check-in, photo and 3-tap orders – syncs when signal returns." },
-  { icon: Route, title: "Beats & route optimisation", text: "Plan weekly beats and let Pluto put shops in the shortest order." },
-  { icon: ShieldCheck, title: "Fake-visit detection", text: "Distance from shop, missing GPS and impossible travel are flagged automatically." },
-  { icon: Award, title: "Automatic incentives", text: "Brand %, targets, slabs, collection, attendance and on-time delivery – calculated every day." },
-  { icon: Truck, title: "Delivery app", text: "Delivery executives see pending orders and mark them delivered, with 48-hour tracking." },
-  { icon: MessageCircle, title: "WhatsApp & AI calls", text: "Order confirmations, overdue reminders and win-back calls run by themselves." },
-  { icon: Upload, title: "Excel import & update", text: "Download the template, fill it, upload – customers and products are added or updated." },
-  { icon: BarChart3, title: "Live dashboard & reports", text: "Sales by salesman, brand and area, collections, strike rate and payouts." },
-];
-const roles = [
-  ["Owner / Admin", "Full control, settings, incentive rules, imports"],
-  ["ASM / Manager", "Team, beats, targets, live map and approvals"],
-  ["Sales Officer", "Mobile app: beat, check-in, orders, own incentive"],
-  ["Delivery Executive", "Mobile app: deliveries and on-time incentive"],
-];
-const steps = [
-  ["Plan the beat", "Monday’s shops in the shortest route, pushed to every salesman’s phone."],
-  ["Visit & check in", "GPS + photo at the shop. Too far away? Pluto flags it."],
-  ["Book the order", "3 taps, even with no signal. Office sees it the moment it syncs."],
-  ["Invoice, deliver, collect", "GST invoice, delivery app and WhatsApp reminders until it’s paid."],
-  ["Pay incentives", "Brand %, slabs, targets and collection bonus – calculated for you."],
+const industries = [
+  { icon: Store, name: "FMCG" },
+  { icon: Warehouse, name: "Distributors" },
+  { icon: Wheat, name: "Agro & Food" },
+  { icon: Milk, name: "Dairy" },
+  { icon: CupSoda, name: "Beverages" },
+  { icon: Boxes, name: "Stockists" },
 ];
 
-/* ---------- hero visuals (pure markup, animated with CSS) ---------- */
-function DashVisual() {
-  return (
-    <Tilt>
-      <div className="rounded-[26px] bg-white/95 backdrop-blur p-5 shadow-2xl shadow-black/20">
-        <div className="grid grid-cols-2 gap-3">
-          <div className="card lp-float"><div className="text-xs text-ink-soft">Today’s sales</div><div className="text-2xl font-semibold mt-1">₹1,84,250</div><div className="text-[11px] text-[#178A4C] mt-1">▲ 18% vs last week</div></div>
-          <div className="card-dark lp-float" style={{ "--fd": "1.2s" } as CSSProperties}><div className="text-xs text-white/70">Beat coverage</div><div className="text-2xl font-semibold mt-1">86%</div><div className="text-[11px] text-white/60 mt-1">142 of 165 shops</div></div>
-          <div className="card col-span-2">
-            <div className="flex items-center justify-between mb-3"><span className="text-sm font-medium">Sales by salesman</span><span className="pill-dark h-7 text-[11px]">7 days</span></div>
-            <div className="flex items-end gap-3 h-32">
-              {[55, 32, 88, 62, 96, 70].map((h, i) => <div key={i} className={`lp-bar flex-1 rounded-2xl ${["stripe-dark", "stripe-navy", "stripe-blue", "stripe-sky"][i % 4]}`} style={{ height: `${h}%`, "--d": `${400 + i * 120}ms` } as CSSProperties} />)}
-            </div>
-          </div>
-          <div className="card col-span-2 flex items-center gap-3"><span className="h-2.5 w-2.5 rounded-full bg-[#22C55E] lp-pulse text-[#22C55E]" /><div className="flex-1 min-w-0"><Ticker items={["Ravi booked ₹12,400 at Sri Murugan Stores", "Order #1042 delivered in 6 hours", "Priya checked in · 18 m from shop", "₹48,000 collected from Anbu Traders"]} /></div></div>
-        </div>
-      </div>
-    </Tilt>
-  );
+const features = [
+  { icon: WifiOff, title: "Offline salesman app", text: "Beat list, check-in and 3-tap orders that work without signal and sync later.", tone: "bg-[#EEF4FF]" },
+  { icon: ShieldCheck, title: "Fake-visit detection", text: "GPS distance, missing location and impossible travel are flagged for the ASM.", tone: "bg-[#F4F5F7]" },
+  { icon: Award, title: "Automatic incentives", text: "Brand %, targets, slabs, collection, attendance and delivery – calculated daily.", tone: "bg-[#EAF6FF]" },
+  { icon: FileText, title: "Orders & GST invoices", text: "Orders from field, office or WhatsApp become GST invoices with reminders.", tone: "bg-[#F4F5F7]" },
+  { icon: Truck, title: "Delivery app", text: "Assign orders to delivery executives and track the 48-hour promise.", tone: "bg-[#EEF4FF]" },
+  { icon: Route, title: "Beats & routes", text: "Plan weekly beats; Pluto orders the shops in the shortest route.", tone: "bg-[#EAF6FF]" },
+  { icon: Upload, title: "Excel import & update", text: "Fill our template and upload – customers and products are added or updated.", tone: "bg-[#EAF6FF]" },
+  { icon: MessageCircle, title: "WhatsApp & AI calls", text: "Order confirmations, overdue reminders and win-back calls run by themselves.", tone: "bg-[#EEF4FF]" },
+  { icon: Users, title: "Roles for every team", text: "Admin, ASM, Sales Officer and Delivery Executive – each sees only what they need.", tone: "bg-[#F4F5F7]" },
+];
+
+const faqs = [
+  ["Do salesmen need internet all the time?", "No. The salesman app saves check-ins, photos and orders on the phone and syncs automatically when the signal comes back."],
+  ["Can we bring our customers and products from Excel?", "Yes. Download the Pluto template, fill it and upload. New rows are added; existing customers (by phone) and products (by SKU) are updated."],
+  ["How are incentives calculated?", "Set your rules once – brand %, targets, 10-day slabs, collection %, attendance, on-time delivery or manual awards. Pluto works out every payout daily."],
+  ["Is there a monthly fee?", "Pluto is a one-time licence with setup. We send a quote based on your team size and plan."],
+  ["How do we get our login?", "After a short demo we create your company’s CRM and send the admin login. Your admin then adds staff and their logins."],
+];
+
+/* ---------- small UI pieces ---------- */
+function FloatCard({ children, className = "", delay = "0s" }: { children: React.ReactNode; className?: string; delay?: string }) {
+  return <div className={`absolute rounded-2xl bg-white shadow-[0_20px_50px_-15px_rgba(16,24,40,.25)] ring-1 ring-black/5 p-3.5 lp-float ${className}`} style={{ "--fd": delay } as CSSProperties}>{children}</div>;
 }
-function PhoneVisual() {
+
+function PhoneMock() {
   return (
-    <div className="relative flex justify-center">
-      <div className="absolute left-2 top-16 card w-52 lp-float z-20 shadow-xl" style={{ "--fd": ".6s" } as CSSProperties}><div className="flex items-center gap-2"><MapPin size={16} className="text-brand" /><span className="text-sm font-medium">Checked in</span></div><div className="text-[11px] text-ink-mute mt-1">32 m from shop · 10:42 AM</div></div>
-      <div className="absolute right-0 bottom-20 card w-52 lp-float z-20 shadow-xl" style={{ "--fd": "1.8s" } as CSSProperties}><div className="flex items-center gap-2"><WifiOff size={16} className="text-[#C2410C]" /><span className="text-sm font-medium">No signal? No problem</span></div><div className="text-[11px] text-ink-mute mt-1">3 orders waiting · syncs automatically</div></div>
-      <Tilt className="relative z-10">
-        <div className="w-[260px] rounded-[40px] bg-ink p-3 shadow-2xl shadow-black/30">
-          <div className="rounded-[30px] bg-[#F1F2F4] overflow-hidden">
-            <div className="bg-brand text-white px-4 pt-5 pb-4"><div className="text-[11px] opacity-80">Monday beat · Tiruppur North</div><div className="text-lg font-semibold">12 shops · 4 done</div><div className="h-1.5 rounded-full bg-white/30 mt-2 overflow-hidden"><div className="h-full w-1/3 bg-white rounded-full lp-shine" /></div></div>
-            <div className="p-3 space-y-2">
-              {["Sri Murugan Stores", "Anbu Traders", "Lakshmi Super Market", "KPR Agencies"].map((s, i) => (
-                <div key={s} className="rounded-2xl bg-white p-3 flex items-center gap-2">
-                  <span className={`h-7 w-7 rounded-full flex items-center justify-center text-[11px] font-semibold ${i < 2 ? "bg-[#DCFCE7] text-[#178A4C]" : "bg-brand-soft text-brand"}`}>{i < 2 ? <Check size={13} /> : i + 1}</span>
-                  <div className="flex-1 min-w-0"><div className="text-[12px] font-medium truncate">{s}</div><div className="text-[10px] text-ink-mute">{i < 2 ? "Order booked" : `${((i + 1) * 0.6).toFixed(1)} km`}</div></div>
-                  {i === 2 && <Navigation size={14} className="text-brand" />}
+    <div className="relative mx-auto w-[270px] md:w-[290px]">
+      <div className="rounded-[44px] bg-[#0F1115] p-[10px] shadow-[0_40px_80px_-30px_rgba(16,24,40,.45)]">
+        <div className="relative rounded-[36px] bg-white overflow-hidden h-[540px]">
+          <div className="absolute left-1/2 -translate-x-1/2 top-2.5 h-6 w-24 rounded-full bg-[#0F1115]" />
+          <div className="flex justify-between px-6 pt-3 text-[11px] font-semibold"><span>9:41</span><span>•••</span></div>
+          <div className="px-5 pt-6">
+            <div className="text-[11px] text-ink-mute">Today’s sales</div>
+            <div className="text-[30px] font-semibold tracking-tight">₹<Counter to={184250} /></div>
+            <div className="flex gap-2 mt-3">
+              <span className="flex-1 h-9 rounded-full bg-[#0F1115] text-white text-[12px] font-medium flex items-center justify-center gap-1.5"><ShoppingCart size={13} /> Order</span>
+              <span className="flex-1 h-9 rounded-full bg-[#F1F2F4] text-[12px] font-medium flex items-center justify-center gap-1.5"><Camera size={13} /> Check in</span>
+            </div>
+            <div className="mt-5 text-[11px] text-ink-mute">Beat progress</div>
+            <div className="flex items-end justify-between"><div className="text-[24px] font-semibold">4 / 12 <span className="text-[13px] font-normal text-ink-mute">shops</span></div><span className="text-[11px] rounded-full bg-[#EEF4FF] text-brand px-2.5 py-1 font-medium">Tiruppur N</span></div>
+            <div className="h-1.5 rounded-full bg-[#F1F2F4] mt-2 overflow-hidden"><div className="h-full w-1/3 rounded-full bg-brand" /></div>
+            <div className="mt-4 space-y-2">
+              {[["Sri Murugan Stores", "₹12,400", true], ["Anbu Traders", "₹8,950", true], ["Lakshmi Super Market", "0.8 km", false], ["KPR Agencies", "1.4 km", false]].map(([n, v, done]) => (
+                <div key={n as string} className="flex items-center gap-2.5 py-1.5 border-b border-[#F1F2F4] last:border-0">
+                  <span className={`h-7 w-7 rounded-full flex items-center justify-center ${done ? "bg-[#0F1115] text-white" : "bg-[#EEF4FF] text-brand"}`}>{done ? <Check size={13} /> : <Navigation size={12} />}</span>
+                  <span className="flex-1 text-[12px] font-medium truncate">{n as string}</span>
+                  <span className={`text-[11px] ${done ? "font-semibold" : "text-ink-mute"}`}>{v as string}</span>
                 </div>
               ))}
-              <div className="flex gap-2 pt-1"><span className="flex-1 pill-primary h-9 justify-center text-[12px]"><Camera size={14} /> Check in</span><span className="flex-1 pill-dark h-9 justify-center text-[12px]">Order</span></div>
             </div>
           </div>
         </div>
-      </Tilt>
+      </div>
     </div>
   );
 }
-function IncentiveVisual() {
-  const rows: [string, number, string][] = [["Jayam target bonus", 100, "₹5,000"], ["Ayngaran 1.5%", 72, "₹1,860"], ["Collection 100%", 100, "₹1,000"], ["Attendance", 85, "₹500"]];
+
+function BarChartCard() {
+  const bars = [40, 62, 35, 78, 55, 92, 70];
   return (
-    <Tilt>
-      <div className="rounded-[26px] bg-white/95 p-5 shadow-2xl shadow-black/20">
-        <div className="flex items-center justify-between"><div><div className="text-xs text-ink-soft">Ravi Kumar · Sales Officer</div><div className="text-3xl font-semibold mt-1">₹8,360</div><div className="text-[11px] text-ink-mute">Incentive this month · auto-calculated</div></div>
-          <svg width="92" height="92" viewBox="0 0 100 100" className="-rotate-90"><circle cx="50" cy="50" r="45" fill="none" stroke="#E8EEFF" strokeWidth="10" /><circle cx="50" cy="50" r="45" fill="none" stroke="#1E6BFF" strokeWidth="10" strokeLinecap="round" className="lp-gauge" style={{ "--to": "45" } as CSSProperties} /></svg>
-        </div>
-        <div className="space-y-3 mt-5">
-          {rows.map(([n, p, v], i) => (
-            <div key={n}>
-              <div className="flex justify-between text-[12px]"><span>{n}</span><span className="font-semibold">{v}</span></div>
-              <div className="h-2.5 rounded-full bg-[#F1F2F4] mt-1 overflow-hidden"><div className="h-full rounded-full stripe-blue lp-barx" style={{ width: `${p}%`, "--d": `${300 + i * 150}ms` } as CSSProperties} /></div>
-            </div>
-          ))}
-        </div>
-        <div className="mt-5 flex items-center gap-2 rounded-2xl bg-ink text-white p-3 lp-shine"><Bell size={16} /><span className="text-[12px]">WhatsApp sent: “Your incentive for Dec is ₹8,360”</span></div>
+    <div className="rounded-2xl bg-white p-4 shadow-[0_20px_50px_-15px_rgba(16,24,40,.2)] ring-1 ring-black/5 w-[260px]">
+      <div className="flex items-center justify-between"><div className="flex items-center gap-2"><span className="h-6 w-6 rounded-full bg-[#EEF4FF] text-brand flex items-center justify-center"><TrendingUp size={13} /></span><span className="text-[11px] text-ink-mute">Sales this week</span></div><span className="text-[10px] rounded-full bg-[#F1F2F4] px-2 py-0.5">7 days</span></div>
+      <div className="text-xl font-semibold mt-1.5">₹2.4L</div>
+      <div className="flex items-end gap-2 h-24 mt-3">
+        {bars.map((h, i) => <div key={i} className={`lp-bar flex-1 rounded-md ${i === 5 ? "bg-brand" : i % 2 ? "bg-[#0F1115]" : "bg-[#C9D6F5]"}`} style={{ height: `${h}%`, "--d": `${200 + i * 90}ms` } as CSSProperties} />)}
       </div>
-    </Tilt>
+      <div className="flex justify-between text-[9px] text-ink-mute mt-1.5">{["M", "T", "W", "T", "F", "S", "S"].map((d, i) => <span key={i} className="flex-1 text-center">{d}</span>)}</div>
+    </div>
   );
 }
 
-/* Photos: free Unsplash images (hotlinked). To use your own, put files in /public/landing and change these paths, e.g. "/landing/hero-1.jpg". */
-const U = (id: string, w = 1800) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=75`;
-const IMG = {
-  heroSales: U("1640701027660-120641572910"),
-  heroWarehouse: U("1794941437452-4abd10d9d58a"),
-  heroDelivery: U("1783866708223-769a356bc2ab"),
-  heroOffice: U("1573497701119-52dbe8832c17"),
-  storefront: U("1739066598279-1297113f5c6a", 1200),
-  crates: U("1706186101257-818a4bbfd8bb", 1200),
-  vendor: U("1607868431640-8540f29f7d29", 1200),
-  handover: U("1648824572347-517357c9c44e", 1200),
-  fieldMan: U("1570472050159-7c0ab6f219b0", 1400),
-  owner: U("1694871420416-9feeb629dda4", 1400),
-  elder: U("1572079757625-132046cc8973", 1400),
-};
-
-const GlassCard = ({ icon: Icon, title, sub, value }: { icon: typeof MapPin; title: string; sub: string; value?: string }) => (
-  <div className="lp-glass rounded-[22px] p-4 w-[300px] text-white shadow-2xl lp-float">
-    <div className="flex items-center gap-3"><span className="h-10 w-10 rounded-full bg-white text-brand flex items-center justify-center"><Icon size={18} /></span><div className="flex-1"><div className="text-sm font-semibold">{title}</div><div className="text-[12px] text-white/75">{sub}</div></div>{value && <div className="text-lg font-semibold">{value}</div>}</div>
-  </div>
-);
-
-const industries = [
-  { img: IMG.storefront, icon: Store, title: "FMCG & kirana supply", text: "Beats across hundreds of shops, must-sell SKUs and daily orders." },
-  { img: IMG.crates, icon: Warehouse, title: "Distributors & stockists", text: "Secondary sales, stock, outstanding and collections in one place." },
-  { img: IMG.vendor, icon: Wheat, title: "Agro & food brands", text: "Oil, rice, spices and coconut products – brand-wise targets and incentives." },
-  { img: IMG.handover, icon: Package, title: "Delivery & logistics", text: "Assign orders, track the 48-hour promise and reward on-time delivery." },
-];
-const compare: [string, string, string, string][] = [
-  ["Salesman app that works offline", "no", "some", "yes"],
-  ["GPS check-in + fake-visit detection", "no", "extra cost", "yes"],
-  ["Brand-wise incentives, slabs & split payouts", "no", "no", "yes"],
-  ["Delivery app with on-time tracking", "no", "no", "yes"],
-  ["GST invoices & WhatsApp reminders", "manual", "add-ons", "yes"],
-  ["Excel import & bulk update", "yes", "yes", "yes"],
-  ["Pricing", "free but messy", "monthly per user", "one-time licence"],
-];
-const faqs = [
-  ["Do salesmen need internet all the time?", "No. The salesman app saves check-ins, photos and orders on the phone and syncs automatically when the signal comes back."],
-  ["Can we bring our customer and product list from Excel?", "Yes. Download the Pluto Excel template, fill it and upload. New rows are added and existing customers (by phone) or products (by SKU) are updated."],
-  ["How are incentives calculated?", "You set rules once – brand %, targets, 10-day slabs, collection %, attendance, on-time delivery or manual awards. Pluto calculates every salesperson’s payout daily, before GST, excluding cancelled orders."],
-  ["Is there a monthly fee?", "Pluto is a one-time licence with setup. We send a quote based on your team size and the plan you choose."],
-  ["Who can see and edit what?", "Admins control everything. ASMs see their team. Sales Officers and Delivery Executives only get their own mobile screens. Customer edits and imports are admin-only."],
-  ["Can I sign up myself?", "Accounts are created by your Pluto provider after a demo, so your data and setup are ready from day one."],
-];
+function GaugeCard() {
+  return (
+    <div className="rounded-2xl bg-white p-4 shadow-[0_20px_50px_-15px_rgba(16,24,40,.2)] ring-1 ring-black/5 w-[250px]">
+      <div className="text-[11px] text-ink-mute">Collections this month</div>
+      <div className="relative mt-2 flex justify-center">
+        <svg width="190" height="110" viewBox="0 0 200 110">
+          <path d="M15 100 A85 85 0 0 1 185 100" fill="none" stroke="#EEF1F6" strokeWidth="14" strokeLinecap="round" />
+          <path d="M15 100 A85 85 0 0 1 185 100" fill="none" stroke="#C9D6F5" strokeWidth="14" strokeLinecap="round" pathLength={100} strokeDasharray="100" style={{ "--to": 8 } as CSSProperties} className="lp-arc" />
+          <path d="M15 100 A85 85 0 0 1 185 100" fill="none" stroke="#1E6BFF" strokeWidth="14" strokeLinecap="round" pathLength={100} strokeDasharray="100" style={{ "--to": 28 } as CSSProperties} className="lp-arc" />
+          <path d="M33 100 A67 67 0 0 1 167 100" fill="none" stroke="#0F1115" strokeWidth="6" strokeLinecap="round" pathLength={100} strokeDasharray="100" style={{ "--to": 45 } as CSSProperties} className="lp-arc" />
+        </svg>
+        <div className="absolute bottom-1 text-center"><div className="text-xl font-semibold">₹1.96L</div><div className="text-[10px] text-ink-mute">of ₹2.7L billed</div></div>
+      </div>
+      <div className="space-y-1.5 mt-3 text-[11px]">
+        {[["bg-brand", "Collected", "₹1.96L"], ["bg-[#C9D6F5]", "Due this week", "₹52K"], ["bg-[#0F1115]", "Overdue", "₹21K"]].map(([c, l, v]) => <div key={l} className="flex items-center gap-2"><span className={`h-2 w-2 rounded-full ${c}`} /><span className="flex-1 text-ink-soft">{l}</span><b>{v}</b></div>)}
+      </div>
+    </div>
+  );
+}
 
 export default function Welcome() {
   const phone = process.env.CONTACT_PHONE?.replace(/\D/g, "");
   const email = process.env.CONTACT_EMAIL;
   const contactHref = phone ? `https://wa.me/${phone.length === 10 ? "91" + phone : phone}?text=${encodeURIComponent("Hi, I'd like a demo of Pluto CRM")}` : email ? `mailto:${email}?subject=Pluto%20CRM%20demo` : "#contact";
-
-  const slides: PhotoSlide[] = [
-    { img: IMG.heroSales, pos: "60% 30%", kicker: "Pluto CRM · Office + field sales", line1: "Grow every", line2: "beat & every shop", text: "Leads, orders, GST invoices, salesman beats, deliveries and incentives – one simple CRM for Indian distributors and FMCG teams.", card: <GlassCard icon={IndianRupee} title="Today’s sales" sub="+18% vs last week" value="₹1.84L" /> },
-    { img: IMG.heroWarehouse, pos: "center 40%", kicker: "Orders, stock & invoices", line1: "From order", line2: "to invoice in seconds", text: "Orders from the field, office or WhatsApp become GST invoices automatically – with stock, outstanding and reminders.", card: <GlassCard icon={FileText} title="Invoice INV-1042 created" sub="Sri Murugan Stores · GST 5%" value="₹12,400" /> },
-    { img: IMG.heroDelivery, pos: "center 35%", kicker: "Delivery executives", line1: "Delivered on", line2: "time, every time", text: "Assign orders to delivery staff, mark them delivered from the phone and track the 48-hour promise for every order.", card: <GlassCard icon={Truck} title="Order #1042 delivered" sub="6 hours after billing · on time" /> },
-    { img: IMG.heroOffice, pos: "center 30%", kicker: "Owners, admins & ASMs", line1: "Incentives that", line2: "calculate themselves", text: "Brand %, targets, slabs, collection, attendance and on-time delivery – worked out every day. No more Excel at month end.", card: <GlassCard icon={Award} title="Ravi’s incentive" sub="Jayam target + Ayngaran 1.5%" value="₹8,360" /> },
-  ];
+  const H2 = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => <h2 className={`text-[32px] md:text-[44px] leading-[1.1] font-semibold tracking-tight ${className}`}>{children}</h2>;
 
   return (
-    <div className="min-h-screen relative overflow-hidden bg-[#0B1A3A]">
-      <div className="lp-aurora" aria-hidden><div className="lp-blob b1" /><div className="lp-blob b2" /><div className="lp-blob b3" /></div>
-      <div className="lp-grain" aria-hidden />
-
-      <div className="relative p-3 md:p-5">
-        {/* ---------- PHOTO HERO (like the reference) ---------- */}
-        <div className="relative rounded-[30px] overflow-hidden h-[calc(100svh-24px)] md:h-[calc(100svh-40px)] min-h-[640px] max-h-[920px] ring-1 ring-white/15 shadow-[0_40px_120px_-30px_rgba(0,0,0,.7)] bg-[#0b1f55]">
-          <PhotoHero slides={slides}>
-            <header className="flex items-center gap-3 px-6 md:px-12 py-5">
-              <Link href="/" className="flex items-center gap-2 text-white"><span className="h-10 w-10 rounded-full bg-white flex items-center justify-center"><Logo size={26} /></span><span className="text-xl font-semibold">Pluto</span></Link>
-              <nav className="hidden md:flex items-center gap-1 ml-8 text-sm text-white/85 lp-glass rounded-full p-1">
-                {[["#features", "Features"], ["#field", "Field app"], ["#industries", "Industries"], ["#plans", "Plans"], ["#faq", "FAQ"]].map(([h, l]) => <a key={h} href={h} className="rounded-full px-4 py-1.5 hover:bg-white hover:text-ink transition">{l}</a>)}
-              </nav>
-              <div className="ml-auto flex items-center gap-2">
-                <a href={contactHref} className="hidden sm:inline-flex items-center rounded-full lp-glass text-white h-10 px-5 text-sm font-medium hover:bg-white/25 transition">Book a demo</a>
-                <Link href="/login" className="inline-flex items-center gap-1.5 rounded-full bg-white text-ink h-10 px-5 text-sm font-medium hover:gap-2.5 transition-all">Log in <ArrowUpRight size={15} /></Link>
-              </div>
-            </header>
-          </PhotoHero>
-        </div>
-
-        {/* marquee strip */}
-        <div className="relative mt-3 md:mt-5 rounded-full lp-glass py-3 overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_8%,black_92%,transparent)]">
-          <div className="lp-marquee">
-            {[...features, ...features].map((f, i) => <span key={i} className="inline-flex items-center gap-2 rounded-full bg-white/10 text-white/90 px-4 h-9 text-sm whitespace-nowrap mr-3"><f.icon size={15} />{f.title}</span>)}
+    <div className="min-h-screen bg-white text-ink">
+      {/* ---------- NAV ---------- */}
+      <header className="sticky top-0 z-40 bg-white/80 backdrop-blur border-b border-black/[.04]">
+        <div className="max-w-[1200px] mx-auto flex items-center gap-4 px-5 md:px-8 h-[72px]">
+          <Link href="/" className="flex items-center gap-2"><Logo size={30} /><span className="text-lg font-semibold">Pluto</span></Link>
+          <nav className="hidden md:flex items-center gap-8 mx-auto text-sm text-ink-soft">
+            {[["#top", "Home"], ["#how", "How it works"], ["#features", "Features"], ["#plans", "Plans"], ["#faq", "FAQ"]].map(([h, l]) => <a key={h} href={h} className="hover:text-ink transition">{l}</a>)}
+          </nav>
+          <div className="ml-auto md:ml-0 flex items-center gap-2">
+            <Link href="/login" className="text-sm font-medium px-4 h-10 inline-flex items-center hover:text-brand transition">Login</Link>
+            <a href={contactHref} className="inline-flex items-center gap-1.5 rounded-full bg-[#0F1115] text-white h-10 px-5 text-sm font-medium hover:bg-brand transition">Book a demo</a>
           </div>
         </div>
+      </header>
 
-        {/* ---------- WHITE CONTENT ---------- */}
-        <div className="rounded-[30px] bg-white overflow-hidden mt-3 md:mt-5">
-          {/* intro + stats */}
-          <section className="px-6 md:px-12 pt-16 pb-10 grid lg:grid-cols-[1.1fr_1fr] gap-10 items-end">
-            <Reveal>
-              <div className="text-sm font-medium text-brand">Why Pluto</div>
-              <h2 className="text-3xl md:text-5xl font-semibold tracking-tight uppercase mt-3 leading-[1]"><Words text="Stop running sales on" /><br /><Words text="WhatsApp and Excel" start={320} fadeFrom={2} light /></h2>
-            </Reveal>
-            <Reveal delay={150}><p className="text-ink-soft text-lg">Orders lost in chats, salesmen marking visits they never made, incentives argued over every month. Pluto puts your office, field team and delivery staff on one system – built for <RotatingWord className="text-ink font-semibold" words={["FMCG distributors", "food brands", "stockists", "dealers", "manufacturers"]} />.</p></Reveal>
-          </section>
-          <section className="px-6 md:px-12 pb-16 grid grid-cols-2 lg:grid-cols-4 gap-3">
-            {[{ n: 3, s: " taps", l: "to book an order in the field" }, { n: 48, s: " hrs", l: "delivery promise tracked per order" }, { n: 8, s: "", l: "incentive rule types, calculated daily" }, { n: 100, s: "%", l: "works offline on the salesman app" }].map((x, i) => (
-              <Reveal key={x.l} delay={i * 100} className={`rounded-[22px] p-6 ${i === 1 ? "bg-ink text-white" : "bg-[#F1F2F4]"}`}>
-                <div className="text-4xl md:text-5xl font-semibold tracking-tight"><Counter to={x.n} suffix={x.s} /></div>
-                <div className={`text-sm mt-2 ${i === 1 ? "text-white/70" : "text-ink-soft"}`}>{x.l}</div>
-              </Reveal>
-            ))}
-          </section>
-
-          {/* big image band with overlay */}
-          <section className="px-3">
-            <Reveal scale>
-              <div className="relative rounded-[26px] overflow-hidden h-[420px] md:h-[520px] lp-img-zoom">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={IMG.storefront} alt="Indian retail shop front" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
-                <div className="absolute left-6 md:left-12 bottom-8 md:bottom-12 right-6 text-white">
-                  <div className="text-3xl md:text-6xl font-semibold uppercase tracking-tight leading-[0.95] max-w-3xl">Every shop on your beat, <span className="lp-fadeword">in your pocket</span></div>
-                  <div className="flex flex-wrap gap-2 mt-6">
-                    {["Shop history", "Outstanding", "Last order", "Must-sell SKUs", "Photos"].map((t) => <span key={t} className="lp-glass rounded-full px-4 h-9 inline-flex items-center text-sm">{t}</span>)}
-                  </div>
-                </div>
-                <div className="absolute right-6 top-6 hidden md:block"><GlassCard icon={MapPin} title="Checked in · 32 m from shop" sub="Photo + GPS verified · 10:42 AM" /></div>
+      {/* ---------- HERO ---------- */}
+      <section id="top" className="relative overflow-hidden">
+        <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(45% 60% at 78% 40%, rgba(30,107,255,.14), transparent 70%), radial-gradient(35% 45% at 10% 10%, rgba(30,107,255,.06), transparent 70%)" }} />
+        <div className="relative max-w-[1200px] mx-auto px-5 md:px-8 pt-14 md:pt-20 pb-6 grid lg:grid-cols-2 gap-10 items-center">
+          <div>
+            <Reveal><span className="inline-flex items-center gap-2 rounded-full bg-[#EEF4FF] text-brand px-3 py-1 text-xs font-semibold"><span className="h-1.5 w-1.5 rounded-full bg-brand" /> CRM for Indian distributors & FMCG teams</span></Reveal>
+            <Reveal delay={80}><h1 className="mt-5 text-[42px] md:text-[60px] leading-[1.04] font-semibold tracking-tight">Sell Smarter,<br />Grow <span className="text-brand">Every Beat</span></h1></Reveal>
+            <Reveal delay={160}><p className="mt-5 text-[16px] md:text-[17px] text-ink-soft max-w-[480px]">Your all-in-one CRM for office and field sales. Track every shop visit, book orders offline, send GST invoices and pay incentives automatically – with clarity and ease.</p></Reveal>
+            <Reveal delay={240}>
+              <div className="flex flex-wrap gap-3 mt-8">
+                <a href={contactHref} className="inline-flex items-center gap-2 rounded-full bg-[#0F1115] text-white h-12 px-6 text-sm font-medium hover:bg-brand transition">Book a free demo <ArrowUpRight size={16} /></a>
+                <a href="#how" className="inline-flex items-center rounded-full border border-[#E3E5E9] bg-white h-12 px-6 text-sm font-medium hover:border-ink transition">See how it works</a>
               </div>
             </Reveal>
-          </section>
-
-          {/* Field app */}
-          <section id="field" className="px-6 md:px-12 py-20 grid lg:grid-cols-2 gap-12 items-center">
-            <div className="relative">
-              <ClipImage src={IMG.fieldMan} alt="Salesman using the Pluto app on his phone" className="h-[520px] rounded-[28px]" pos="center 30%" />
-              <div className="absolute -right-2 md:-right-8 bottom-8 scale-[.82] origin-bottom-right"><PhoneVisual /></div>
-            </div>
-            <div>
-              <Reveal><div className="text-sm font-medium text-brand">Salesman app</div><h2 className="text-3xl md:text-5xl font-semibold tracking-tight uppercase mt-3 leading-[1]"><Words text="Built for the road," /><br /><Words text="not the office" start={300} fadeFrom={2} light /></h2></Reveal>
-              <div className="mt-8 space-y-3">
-                {[[Route, "Today’s beat in the shortest route", "Shops are ordered automatically, with distance and last visit."], [Camera, "GPS + photo check-in", "Too far from the shop? Pluto flags it for the ASM."], [WifiOff, "Orders without signal", "3 taps to book. Everything syncs when the network returns."], [Award, "My incentive, live", "Salesmen see what they’ve earned and what’s left to hit target."]].map(([I, t, d], i) => {
-                  const Icon = I as typeof Route;
-                  return (
-                    <Reveal key={t as string} delay={i * 110}>
-                      <div className="flex gap-4 rounded-[20px] bg-[#F4F5F7] p-4 lp-card-hover"><span className="h-11 w-11 shrink-0 rounded-full bg-brand text-white flex items-center justify-center"><Icon size={18} /></span><div><div className="font-medium">{t as string}</div><div className="text-sm text-ink-soft">{d as string}</div></div></div>
-                    </Reveal>
-                  );
-                })}
-              </div>
-            </div>
-          </section>
-
-          {/* Features */}
-          <section id="features" className="bg-[#F1F2F4] mx-3 rounded-[26px] px-6 md:px-12 py-16">
-            <Reveal><h2 className="text-3xl md:text-5xl font-semibold tracking-tight uppercase"><Words text="Everything your" /><br /><Words text="sales team needs" start={240} fadeFrom={2} light /></h2></Reveal>
-            <Reveal delay={150}><p className="text-ink-soft mt-3 max-w-2xl">Replace Excel sheets, paper order books and WhatsApp groups with one system your team will actually use.</p></Reveal>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 mt-10">
-              {features.map((f, i) => (
-                <Reveal key={f.title} delay={(i % 5) * 90}>
-                  <div className="card h-full lp-card-hover group">
-                    <span className="h-11 w-11 rounded-full bg-brand-soft text-brand flex items-center justify-center transition-all duration-500 group-hover:bg-brand group-hover:text-white group-hover:rotate-[360deg]"><f.icon size={18} /></span>
-                    <div className="font-medium mt-3">{f.title}</div>
-                    <div className="text-sm text-ink-soft mt-1">{f.text}</div>
-                  </div>
-                </Reveal>
-              ))}
-            </div>
-          </section>
-
-          {/* Office dashboard */}
-          <section className="px-6 md:px-12 py-20 grid lg:grid-cols-2 gap-12 items-center">
-            <div className="order-2 lg:order-1">
-              <Reveal><div className="text-sm font-medium text-brand">For the office</div><h2 className="text-3xl md:text-5xl font-semibold tracking-tight uppercase mt-3 leading-[1]"><Words text="See the whole" /><br /><Words text="business live" start={240} fadeFrom={1} light /></h2></Reveal>
-              <Reveal delay={150}><p className="text-ink-soft mt-4 max-w-lg">Sales by salesman, brand and area. Who checked in, who didn’t. Pending deliveries, overdue payments and this month’s payouts – on one screen.</p></Reveal>
-              <Reveal delay={250}><div className="flex flex-wrap gap-2 mt-6">{["Live rep map", "Collections", "Strike rate", "Brand-wise sales", "Payout CSV"].map((t) => <span key={t} className="rounded-full bg-[#F1F2F4] px-4 h-9 inline-flex items-center text-sm">{t}</span>)}</div></Reveal>
-            </div>
-            <div className="order-1 lg:order-2 relative">
-              <ClipImage src={IMG.heroOffice} alt="Office admin working on a laptop" className="h-[460px] rounded-[28px]" pos="center 25%" />
-              <Reveal delay={300} className="absolute -left-2 md:-left-10 -bottom-8 w-[88%] md:w-[80%]"><DashVisual /></Reveal>
-            </div>
-          </section>
-
-          {/* Delivery + warehouse split */}
-          <section className="px-3 pt-8 grid md:grid-cols-2 gap-3">
-            {[{ img: IMG.handover, t: "Warehouse to shop", d: "Assign each order to a delivery executive in one click.", c: <GlassCard icon={Truck} title="12 orders out for delivery" sub="Tiruppur North · 2 executives" /> }, { img: IMG.heroDelivery, t: "On-time, rewarded", d: "Delivered within 48 hours? The incentive is added automatically.", c: <GlassCard icon={Award} title="On-time bonus unlocked" sub="All deliveries within 48 hrs" value="₹1,000" /> }].map((x, i) => (
-              <Reveal key={x.t} delay={i * 150} scale>
-                <div className="relative rounded-[26px] overflow-hidden h-[460px] lp-img-zoom">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={x.img} alt={x.t} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
-                  <div className="absolute left-6 right-6 top-6">{x.c}</div>
-                  <div className="absolute left-6 bottom-6 right-6 text-white"><div className="text-2xl md:text-4xl font-semibold uppercase tracking-tight">{x.t}</div><div className="text-white/80 mt-2">{x.d}</div></div>
-                </div>
-              </Reveal>
-            ))}
-          </section>
-
-          {/* Incentives */}
-          <section className="px-6 md:px-12 py-20 grid lg:grid-cols-2 gap-12 items-center">
-            <div>
-              <Reveal><div className="text-sm font-medium text-brand">Targets & incentives</div><h2 className="text-3xl md:text-5xl font-semibold tracking-tight uppercase mt-3 leading-[1]"><Words text="No more month-end" /><br /><Words text="Excel fights" start={300} fadeFrom={1} light /></h2></Reveal>
-              <Reveal delay={150}><p className="text-ink-soft mt-4 max-w-lg">Set your incentive policy once. Pluto calculates every payout daily, shows a clear breakdown to each person, and splits it the way you pay – for example 50 / 25 / 25.</p></Reveal>
-              <div className="grid grid-cols-2 gap-2 mt-6">
-                {["Product / brand %", "Target bonus", "10-day slabs", "Above-target %", "Collection %", "Attendance", "On-time delivery", "Manual awards"].map((t, i) => <Reveal key={t} delay={i * 60}><div className="rounded-full bg-[#F1F2F4] px-4 h-10 flex items-center gap-2 text-sm"><Check size={14} className="text-brand" />{t}</div></Reveal>)}
-              </div>
-            </div>
-            <Reveal scale><div className="rounded-[28px] bg-gradient-to-br from-[#0E2A6B] via-[#123C9C] to-[#1E6BFF] p-6 md:p-10"><IncentiveVisual /></div></Reveal>
-          </section>
-
-          {/* How it works */}
-          <section id="how" className="bg-[#F1F2F4] mx-3 rounded-[26px] px-6 md:px-12 py-16">
-            <Reveal><h2 className="text-3xl md:text-5xl font-semibold tracking-tight uppercase"><Words text="From beat to" /><br /><Words text="payout, automatically" start={240} fadeFrom={1} light /></h2></Reveal>
-            <div className="relative mt-10 grid md:grid-cols-5 gap-3">
-              <div className="hidden md:block absolute left-0 right-0 top-[26px] h-[2px] bg-[#DCDFE5] overflow-hidden"><div className="h-full w-1/3 bg-gradient-to-r from-transparent via-brand to-transparent" style={{ animation: "lp-line 3.5s linear infinite" }} /></div>
-              {steps.map(([t, d], i) => (
-                <Reveal key={t} delay={i * 140} className="relative">
-                  <span className={`relative z-10 h-[54px] w-[54px] rounded-full flex items-center justify-center text-lg font-semibold ring-8 ring-[#F1F2F4] ${i === 4 ? "bg-brand text-white" : "bg-ink text-white"}`}>{i + 1}</span>
-                  <div className="font-medium mt-4">{t}</div>
-                  <div className="text-sm text-ink-soft mt-1 pr-4">{d}</div>
-                </Reveal>
-              ))}
-            </div>
-            <style>{`@keyframes lp-line { from { transform: translateX(-100%) } to { transform: translateX(300%) } }`}</style>
-          </section>
-
-          {/* Industries */}
-          <section id="industries" className="px-6 md:px-12 py-20">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <Reveal><h2 className="text-3xl md:text-5xl font-semibold tracking-tight uppercase"><Words text="Made for businesses" /><br /><Words text="that sell to shops" start={300} fadeFrom={3} light /></h2></Reveal>
-              <Reveal delay={150}><p className="text-ink-soft max-w-sm">Small teams of 5 or large teams of 200+ – the same app, with the plan that fits.</p></Reveal>
-            </div>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-10">
-              {industries.map((x, i) => (
-                <Reveal key={x.title} delay={i * 120}>
-                  <div className="group relative rounded-[24px] overflow-hidden h-[420px] lp-img-zoom">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={x.img} alt={x.title} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
-                    <span className="absolute left-5 top-5 h-11 w-11 rounded-full lp-glass text-white flex items-center justify-center"><x.icon size={18} /></span>
-                    <div className="absolute left-5 right-5 bottom-5 text-white">
-                      <div className="text-xl font-semibold">{x.title}</div>
-                      <div className="text-sm text-white/80 mt-1 max-h-0 opacity-0 group-hover:max-h-24 group-hover:opacity-100 transition-all duration-500 overflow-hidden">{x.text}</div>
-                    </div>
-                  </div>
-                </Reveal>
-              ))}
-            </div>
-          </section>
-
-          {/* Roles */}
-          <section id="roles" className="mx-3 rounded-[26px] bg-ink text-white overflow-hidden grid lg:grid-cols-2 relative">
-            <div className="relative min-h-[360px] lg:min-h-full">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={IMG.owner} alt="Business owner" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent to-ink" />
-            </div>
-            <div className="px-6 md:px-12 py-16 relative">
-              <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-brand/40 blur-3xl lp-float" />
-              <Reveal className="relative"><h2 className="text-3xl md:text-5xl font-semibold tracking-tight uppercase"><Words text="The right screen" /><br /><Words text="for every role" start={240} fadeFrom={2} /></h2>
-                <p className="text-white/70 mt-3 max-w-xl">Office staff get the full dashboard. Field staff get a fast mobile app that works even without internet.</p></Reveal>
-              <div className="relative grid sm:grid-cols-2 gap-3 mt-8">
-                {roles.map(([r, d], i) => (
-                  <Reveal key={r} delay={i * 110}>
-                    <div className={`rounded-[22px] p-5 h-full lp-card-hover ${i === 0 ? "bg-brand" : "bg-white/[.07] ring-1 ring-white/10"}`}>
-                      <div className="font-medium flex items-center justify-between">{r}<ArrowUpRight size={16} className="opacity-60" /></div>
-                      <div className="text-sm mt-1 text-white/70">{d}</div>
-                    </div>
-                  </Reveal>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          {/* Comparison */}
-          <section className="px-6 md:px-12 py-20">
-            <Reveal><h2 className="text-3xl md:text-5xl font-semibold tracking-tight uppercase"><Words text="Why teams switch" /><br /><Words text="to Pluto" start={240} fadeFrom={1} light /></h2></Reveal>
-            <Reveal delay={150} className="mt-10">
-              <div className="overflow-x-auto rounded-[24px] ring-1 ring-[#E6E8EC]">
-                <table className="w-full min-w-[640px] text-sm">
-                  <thead><tr className="text-left"><th className="p-5 font-medium text-ink-soft">What you need</th><th className="p-5 font-medium">Excel + WhatsApp</th><th className="p-5 font-medium">Generic CRM</th><th className="p-5 font-semibold bg-ink text-white rounded-tr-[24px]">Pluto CRM</th></tr></thead>
-                  <tbody>
-                    {compare.map(([k, a, b, c]) => (
-                      <tr key={k} className="border-t border-[#EEF0F3]">
-                        <td className="p-5 font-medium">{k}</td>
-                        {[a, b].map((v, j) => <td key={j} className="p-5 text-ink-soft">{v === "no" ? <X size={16} className="text-[#E11D48]" /> : v === "yes" ? <Check size={16} className="text-[#178A4C]" /> : v}</td>)}
-                        <td className="p-5 bg-[#0F1115] text-white">{c === "yes" ? <span className="inline-flex items-center gap-1.5"><Check size={16} className="text-[#4ADE80]" /> Included</span> : c}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+            <Reveal delay={320}>
+              <div className="flex flex-wrap gap-x-6 gap-y-2 mt-8 text-sm text-ink-soft">
+                {["One-time licence", "Works offline", "Tamil & English support"].map((x) => <span key={x} className="flex items-center gap-1.5"><Check size={15} className="text-brand" />{x}</span>)}
               </div>
             </Reveal>
-          </section>
+          </div>
 
-          {/* Plans */}
-          <section id="plans" className="bg-[#F1F2F4] mx-3 rounded-[26px] px-6 md:px-12 py-16">
-            <Reveal><h2 className="text-3xl md:text-5xl font-semibold tracking-tight uppercase"><Words text="Pay once." /><br /><Words text="Use it for your business" start={160} fadeFrom={3} light /></h2></Reveal>
-            <Reveal delay={120}><p className="text-ink-soft mt-3">One-time licence with setup. Tell us your team size and we’ll send a quote.</p></Reveal>
-            <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-3 mt-10">
-              {(Object.keys(PLANS) as PlanId[]).map((p, i) => (
-                <Reveal key={p} delay={i * 110} scale>
-                  <div className={`rounded-[22px] p-5 flex flex-col h-full lp-card-hover ${p === "PRO" ? "bg-ink text-white" : "bg-white"}`}>
-                    <div className="flex items-center justify-between"><span className="text-xl font-semibold">{PLANS[p].name}</span>{p === "PRO" && <span className="text-[11px] rounded-full bg-brand px-2 py-0.5 lp-shine">Popular</span>}</div>
-                    <div className={`text-sm mt-1 ${p === "PRO" ? "text-white/70" : "text-ink-soft"}`}>{PLANS[p].users}</div>
-                    <ul className="mt-4 space-y-1.5 text-sm flex-1">{PLANS[p].features.map((f) => <li key={f} className="flex gap-1.5"><Check size={14} className="mt-0.5 shrink-0 text-brand" />{FEATURES[f]}</li>)}</ul>
-                    <a href={contactHref} className={`${p === "PRO" ? "pill-primary" : "pill-ghost"} justify-center mt-5`}>Get a quote</a>
-                  </div>
-                </Reveal>
-              ))}
-            </div>
-          </section>
-
-          {/* FAQ */}
-          <section id="faq" className="px-6 md:px-12 py-20 grid lg:grid-cols-[1fr_1.4fr] gap-10">
-            <Reveal><h2 className="text-3xl md:text-5xl font-semibold tracking-tight uppercase"><Words text="Questions," /><br /><Words text="answered" start={160} fadeFrom={0} light /></h2><p className="text-ink-soft mt-4 max-w-sm">Anything else? Message us on WhatsApp and we’ll show you on a call.</p></Reveal>
-            <div className="space-y-2">
-              {faqs.map(([q, a], i) => (
-                <Reveal key={q} delay={i * 70}>
-                  <details className="lp-faq group rounded-[20px] bg-[#F4F5F7] px-5 py-4 open:bg-ink open:text-white transition-colors">
-                    <summary className="flex items-center justify-between gap-4 font-medium">{q}<span className="lp-plus h-8 w-8 shrink-0 rounded-full bg-white text-ink flex items-center justify-center"><Plus size={16} /></span></summary>
-                    <p className="mt-3 text-sm text-white/75">{a}</p>
-                  </details>
-                </Reveal>
-              ))}
-            </div>
-          </section>
-
-          {/* Contact CTA with photo */}
-          <section id="contact" className="px-3 pb-3">
-            <Reveal scale>
-              <div className="relative overflow-hidden rounded-[26px] text-white min-h-[460px] flex items-end">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={IMG.elder} alt="Smiling shop owner" loading="lazy" className="absolute inset-0 h-full w-full object-cover lp-kb" style={{ objectPosition: "center 35%" }} />
-                <div className="absolute inset-0 bg-gradient-to-r from-[#06122e]/95 via-[#0b1f55]/70 to-[#1E6BFF]/20" />
-                <div className="relative w-full p-8 md:p-14 grid md:grid-cols-[1fr_auto] gap-8 items-end">
-                  <div>
-                    <div className="text-white/70 text-sm">Let’s talk</div>
-                    <div className="text-3xl md:text-6xl font-semibold uppercase tracking-tight leading-[1] mt-3"><Words text="See Pluto with" /><br /><Words text="your own data" start={240} fadeFrom={2} /></div>
-                    <div className="text-white/80 mt-4 max-w-lg">We set it up, import your Excel, and train your team – in Tamil or English.</div>
-                    <div className="flex flex-wrap gap-4 mt-5 text-sm">
-                      {phone && <a href={`tel:${phone}`} className="flex items-center gap-2"><Phone size={16} /> {process.env.CONTACT_PHONE}</a>}
-                      {email && <a href={`mailto:${email}`} className="flex items-center gap-2"><MessageCircle size={16} /> {email}</a>}
-                    </div>
-                  </div>
-                  <div className="flex gap-2">
-                    <a href={contactHref} className="group inline-flex items-center gap-2 rounded-full bg-white text-ink h-12 px-6 font-medium">Book a demo <span className="h-7 w-7 rounded-full bg-ink text-white flex items-center justify-center transition-transform group-hover:rotate-45"><ArrowUpRight size={15} /></span></a>
-                    <Link href="/login" className="inline-flex items-center rounded-full lp-glass h-12 px-6 font-medium hover:bg-white/25 transition">Log in</Link>
-                  </div>
-                </div>
+          <Reveal scale className="relative h-[600px] md:h-[620px] flex items-start justify-center">
+            <div className="relative pt-4"><PhoneMock /></div>
+            <FloatCard className="right-0 md:right-2 top-24 w-[190px]" delay=".4s">
+              <div className="flex items-center gap-2 text-[11px] text-ink-mute"><span className="h-2 w-2 rounded-full bg-brand" /> Orders today</div>
+              <div className="text-[22px] font-semibold mt-1"><Counter to={42} /></div>
+              <div className="text-[10px] text-[#178A4C]">↑ 12% vs yesterday</div>
+            </FloatCard>
+            <FloatCard className="left-0 md:-left-2 bottom-24 md:bottom-28 w-[330px] !p-3" delay="1.2s">
+              <div className="grid grid-cols-2 gap-3">
+                <div><div className="flex items-center gap-1.5 text-[11px] text-ink-mute"><MapPin size={12} className="text-brand" /> Checked in</div><div className="text-lg font-semibold mt-1">142</div><div className="text-[10px] text-[#178A4C]">↑ 86% beat coverage</div></div>
+                <div className="border-l border-[#F1F2F4] pl-3"><div className="flex items-center gap-1.5 text-[11px] text-ink-mute"><Award size={12} className="text-brand" /> Incentive</div><div className="text-lg font-semibold mt-1">₹6,250</div><div className="text-[10px] text-ink-mute">earned this month</div></div>
               </div>
-            </Reveal>
-          </section>
-
-          <footer className="px-6 md:px-12 pt-10 pb-8">
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 text-sm">
-              <div><div className="flex items-center gap-2"><Logo size={26} /><span className="text-lg font-semibold">Pluto</span></div><p className="text-ink-soft mt-3">Office and field sales CRM for Indian distributors and FMCG teams.</p></div>
-              <div><div className="font-medium mb-3">Product</div><div className="space-y-2 text-ink-soft">{[["#field", "Salesman app"], ["#features", "Features"], ["#how", "How it works"], ["#plans", "Plans"]].map(([h, l]) => <a key={h} href={h} className="block hover:text-ink">{l}</a>)}</div></div>
-              <div><div className="font-medium mb-3">For</div><div className="space-y-2 text-ink-soft">{industries.map((x) => <a key={x.title} href="#industries" className="block hover:text-ink">{x.title}</a>)}</div></div>
-              <div><div className="font-medium mb-3">Get started</div><div className="space-y-2 text-ink-soft"><a href={contactHref} className="block hover:text-ink">Book a demo</a><Link href="/login" className="block hover:text-ink">Customer login</Link><a href="#faq" className="block hover:text-ink">FAQ</a></div></div>
-            </div>
-            <div className="flex flex-wrap items-center gap-3 text-xs text-ink-mute mt-10 pt-6 border-t border-[#EEF0F3]">
-              <span>© {new Date().getFullYear()} Pluto CRM</span><span className="flex items-center gap-1"><IndianRupee size={12} /> Made in India</span><span>Photos: Unsplash</span><span className="ml-auto">Accounts are created by your Pluto provider – there is no public sign-up.</span>
-            </div>
-          </footer>
+            </FloatCard>
+          </Reveal>
         </div>
-      </div>
+
+        {/* industries strip (instead of logos) */}
+        <div className="relative max-w-[1200px] mx-auto px-5 md:px-8 pb-14">
+          <div className="text-center text-xs text-ink-mute mb-6">Built for businesses that sell to shops</div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-6 items-center">
+            {industries.map((x, i) => (
+              <Reveal key={x.name} delay={i * 70}><div className="flex items-center justify-center gap-2 text-[#9AA1AC] hover:text-ink transition"><x.icon size={22} strokeWidth={2.2} /><span className="text-base md:text-xl font-bold tracking-tight whitespace-nowrap">{x.name}</span></div></Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- SPLIT 1 ---------- */}
+      <section id="how" className="max-w-[1200px] mx-auto px-5 md:px-8 py-16 md:py-24 grid lg:grid-cols-2 gap-12 items-center">
+        <Reveal scale>
+          <div className="rounded-[32px] bg-[#EEF0F3] p-8 md:p-12">
+            <div className="rounded-[22px] bg-white p-6 shadow-[0_20px_50px_-20px_rgba(16,24,40,.25)] max-w-[340px] mx-auto">
+              <div className="flex items-center justify-between"><MapPin size={18} className="text-ink-mute" /><span className="flex items-center gap-1.5 text-sm font-semibold"><Logo size={18} /> Pluto</span></div>
+              <div className="text-xs text-ink-mute mt-8">Visit verified · Sri Murugan Stores</div>
+              <div className="text-[30px] font-semibold tracking-tight mt-1">32 m <span className="text-[#B4BAC4]">from shop</span></div>
+              <div className="flex items-center gap-2 mt-3 text-[11px]"><span className="rounded-full bg-[#EEF4FF] text-brand px-2.5 py-1 font-medium">GPS ✓</span><span className="rounded-full bg-[#EEF4FF] text-brand px-2.5 py-1 font-medium">Photo ✓</span><span className="text-ink-mute ml-auto">10:42 AM</span></div>
+            </div>
+            <div className="text-center text-sm mt-8">Quick <b>actions</b></div>
+            <div className="flex justify-center gap-3 mt-3">
+              {[Camera, ShoppingCart, Navigation, Phone, MessageCircle].map((I, i) => <span key={i} className="h-11 w-11 rounded-xl bg-white shadow-sm flex items-center justify-center lp-card-hover"><I size={17} /></span>)}
+            </div>
+          </div>
+        </Reveal>
+        <div>
+          <Reveal><H2>Every Shop Visit,<br />Verified And Recorded</H2></Reveal>
+          <Reveal delay={100}><p className="text-ink-soft mt-4 max-w-[460px]">Salesmen check in with GPS and a photo at every shop. Pluto flags visits made from too far away, so ASMs know exactly who was where.</p></Reveal>
+          <ul className="mt-6 space-y-3">
+            {["Today’s beat in the shortest route", "GPS + photo check-in at every shop", "Fake and far-away visits flagged automatically"].map((x, i) => <Reveal key={x} delay={150 + i * 80}><li className="flex items-center gap-3 text-[15px]"><ChevronRight size={17} className="text-brand" />{x}</li></Reveal>)}
+          </ul>
+          <Reveal delay={420}><a href={contactHref} className="inline-flex items-center gap-2 mt-8 rounded-full bg-[#0F1115] text-white h-11 px-6 text-sm font-medium hover:bg-brand transition">Book a demo</a></Reveal>
+        </div>
+      </section>
+
+      {/* ---------- SPLIT 2 ---------- */}
+      <section className="max-w-[1200px] mx-auto px-5 md:px-8 pb-16 md:pb-24 grid lg:grid-cols-2 gap-12 items-center">
+        <div className="order-2 lg:order-1">
+          <Reveal><H2>Track Sales And<br />Collections, Live</H2></Reveal>
+          <Reveal delay={100}><p className="text-ink-soft mt-4 max-w-[460px]">Every order becomes a GST invoice. See sales by salesman, brand and area, what’s collected and what’s overdue – without waiting for month end.</p></Reveal>
+          <ul className="mt-6 space-y-3">
+            {["Instant sales & collection insights", "WhatsApp payment reminders, automatically", "Orders work offline and sync later"].map((x, i) => <Reveal key={x} delay={150 + i * 80}><li className="flex items-center gap-3 text-[15px]"><ChevronRight size={17} className="text-brand" />{x}</li></Reveal>)}
+          </ul>
+          <Reveal delay={420}><a href="#features" className="inline-flex items-center gap-2 mt-8 rounded-full bg-[#0F1115] text-white h-11 px-6 text-sm font-medium hover:bg-brand transition">See details</a></Reveal>
+        </div>
+        <Reveal scale className="order-1 lg:order-2">
+          <div className="relative flex flex-col items-center gap-4 md:block md:h-[460px]">
+            <div className="absolute inset-0 rounded-[32px]" style={{ background: "radial-gradient(60% 60% at 60% 50%, rgba(30,107,255,.10), transparent 70%)" }} />
+            <div className="md:absolute md:left-4 md:top-6 lp-float" style={{ "--fd": ".3s" } as CSSProperties}><BarChartCard /></div>
+            <div className="md:absolute md:right-4 md:top-0 lp-float" style={{ "--fd": "1.1s" } as CSSProperties}><GaugeCard /></div>
+            <div className="md:absolute md:left-24 md:bottom-4 rounded-2xl bg-white p-4 shadow-[0_20px_50px_-15px_rgba(16,24,40,.2)] ring-1 ring-black/5 w-[200px] lp-float" style={{ "--fd": "1.8s" } as CSSProperties}>
+              <div className="flex justify-between text-[11px] text-ink-mute"><span>Invoices today</span><span>•••</span></div>
+              <div className="flex items-end justify-between mt-1"><div className="text-[22px] font-semibold">₹50.8K</div><span className="h-8 w-8 rounded-full bg-[#EEF4FF] text-brand flex items-center justify-center"><FileText size={14} /></span></div>
+              <div className="text-[10px] text-[#178A4C]">18 invoices · GST ready</div>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* ---------- FEATURES ---------- */}
+      <section id="features" className="max-w-[1200px] mx-auto px-5 md:px-8 pb-16 md:pb-24">
+        <Reveal><H2 className="text-center">Our Features</H2></Reveal>
+        <Reveal delay={80}><p className="text-center text-ink-soft mt-3 max-w-xl mx-auto">Everything your office, field and delivery teams need – in one simple CRM.</p></Reveal>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-12">
+          {features.map((f, i) => (
+            <Reveal key={f.title} delay={(i % 3) * 90}>
+              <div className={`group rounded-[24px] ${f.tone} p-6 h-full lp-card-hover`}>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="text-lg font-semibold leading-snug max-w-[200px]">{f.title}</div>
+                  <span className="h-10 w-10 rounded-full bg-white flex items-center justify-center transition group-hover:bg-[#0F1115] group-hover:text-white"><ArrowUpRight size={17} /></span>
+                </div>
+                <p className="text-sm text-ink-soft mt-6">{f.text}</p>
+                <f.icon size={22} className="text-brand mt-6" />
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* ---------- ROLES / HOW ---------- */}
+      <section className="max-w-[1200px] mx-auto px-5 md:px-8 pb-16 md:pb-24">
+        <div className="rounded-[32px] bg-[#EEF0F3] p-6 md:p-12 grid lg:grid-cols-[1fr_1.4fr] gap-10 items-center">
+          <Reveal><H2>The Right Screen<br />For Every Role</H2><p className="text-ink-soft mt-4 max-w-sm">Office staff get the full dashboard. Field staff get a fast mobile app that works without internet.</p></Reveal>
+          <div className="grid sm:grid-cols-2 gap-3">
+            {[["Owner / Admin", "Full control, settings, incentive rules, Excel imports"], ["ASM / Manager", "Team, beats, targets, live map and approvals"], ["Sales Officer", "Mobile app: beat, check-in, orders, own incentive"], ["Delivery Executive", "Mobile app: deliveries and on-time incentive"]].map(([r, d], i) => (
+              <Reveal key={r} delay={i * 90}>
+                <div className={`rounded-[22px] p-5 h-full lp-card-hover ${i === 0 ? "bg-[#0F1115] text-white" : "bg-white"}`}>
+                  <div className="font-semibold flex items-center justify-between">{r}<ArrowUpRight size={16} className={i === 0 ? "text-brand" : "text-ink-mute"} /></div>
+                  <div className={`text-sm mt-2 ${i === 0 ? "text-white/70" : "text-ink-soft"}`}>{d}</div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- PLANS ---------- */}
+      <section id="plans" className="max-w-[1200px] mx-auto px-5 md:px-8 pb-16 md:pb-24">
+        <Reveal><H2 className="text-center">Pay Once. Use It For Your Business.</H2></Reveal>
+        <Reveal delay={80}><p className="text-center text-ink-soft mt-3">One-time licence with setup. Tell us your team size and we’ll send a quote.</p></Reveal>
+        <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-4 mt-12">
+          {(Object.keys(PLANS) as PlanId[]).map((p, i) => (
+            <Reveal key={p} delay={i * 90}>
+              <div className={`rounded-[24px] p-6 flex flex-col h-full lp-card-hover ${p === "PRO" ? "bg-[#0F1115] text-white" : "bg-white ring-1 ring-[#E9EBEF]"}`}>
+                <div className="flex items-center justify-between"><span className="text-xl font-semibold">{PLANS[p].name}</span>{p === "PRO" && <span className="text-[11px] rounded-full bg-brand px-2.5 py-0.5">Popular</span>}</div>
+                <div className={`text-sm mt-1 ${p === "PRO" ? "text-white/60" : "text-ink-soft"}`}>{PLANS[p].users}</div>
+                <ul className="mt-5 space-y-2 text-sm flex-1">{PLANS[p].features.map((f) => <li key={f} className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0 text-brand" />{FEATURES[f]}</li>)}</ul>
+                <a href={contactHref} className={`mt-6 h-11 rounded-full inline-flex items-center justify-center text-sm font-medium transition ${p === "PRO" ? "bg-brand text-white hover:bg-white hover:text-ink" : "bg-[#F1F2F4] hover:bg-[#0F1115] hover:text-white"}`}>Get a quote</a>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* ---------- FAQ ---------- */}
+      <section id="faq" className="max-w-[1200px] mx-auto px-5 md:px-8 pb-16 md:pb-24">
+        <Reveal><H2 className="text-center">Frequently Asked Questions</H2></Reveal>
+        <Reveal delay={80}><p className="text-center text-ink-soft mt-3">These are the questions we hear most often.</p></Reveal>
+        <div className="grid lg:grid-cols-[1.6fr_1fr] gap-6 mt-12">
+          <div className="divide-y divide-[#ECEEF1] border-y border-[#ECEEF1]">
+            {faqs.map(([q, a], i) => (
+              <Reveal key={q} delay={i * 60}>
+                <details className="lp-faq py-5">
+                  <summary className="flex items-center justify-between gap-4 font-medium text-[15px]">{q}<span className="lp-plus h-8 w-8 shrink-0 rounded-full bg-[#F1F2F4] flex items-center justify-center"><Plus size={16} /></span></summary>
+                  <p className="mt-3 text-sm text-ink-soft pr-10">{a}</p>
+                </details>
+              </Reveal>
+            ))}
+          </div>
+          <Reveal delay={150}>
+            <div className="rounded-[24px] bg-[#EEF0F3] p-8 h-full flex flex-col items-center justify-center text-center">
+              <span className="h-12 w-12 rounded-full bg-white flex items-center justify-center text-brand"><MessageCircle size={20} /></span>
+              <div className="text-lg font-semibold mt-4">Don’t see the answer you need?</div>
+              <p className="text-sm text-ink-soft mt-2 max-w-[240px]">That’s ok. Just send us a message and we’ll get back to you quickly.</p>
+              <a href={contactHref} className="mt-5 inline-flex items-center rounded-full bg-[#0F1115] text-white h-10 px-5 text-sm font-medium hover:bg-brand transition">Contact us</a>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ---------- BLACK CTA ---------- */}
+      <section id="contact" className="max-w-[1200px] mx-auto px-5 md:px-8 pb-16">
+        <Reveal scale>
+          <div className="relative overflow-hidden rounded-[32px] bg-[#0F1115] text-white px-8 md:px-14 py-12 md:py-16">
+            <div className="absolute right-[-40px] md:right-16 top-1/2 -translate-y-1/2 opacity-90 lp-float" aria-hidden>
+              <svg width="220" height="220" viewBox="0 0 220 220"><defs><linearGradient id="tri" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#1E6BFF" /><stop offset="1" stopColor="#0B3FB8" /></linearGradient></defs><path d="M60 30 L190 110 L60 190 Z" fill="url(#tri)" stroke="#5B8FFF" strokeWidth="2" strokeLinejoin="round" /></svg>
+            </div>
+            <div className="relative max-w-[560px]">
+              <div className="text-[30px] md:text-[42px] leading-[1.1] font-semibold tracking-tight">Take Full Control Of Your Sales Team, Starting Today</div>
+              <p className="text-white/65 mt-4">We set up Pluto, import your Excel and train your team – in Tamil or English.</p>
+              <div className="flex flex-wrap gap-3 mt-7">
+                <a href={contactHref} className="inline-flex items-center gap-2 rounded-full bg-white text-ink h-11 px-6 text-sm font-medium hover:bg-brand hover:text-white transition">Book a demo <ArrowUpRight size={15} /></a>
+                <Link href="/login" className="inline-flex items-center rounded-full border border-white/25 h-11 px-6 text-sm font-medium hover:bg-white/10 transition">Customer login</Link>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* ---------- FOOTER ---------- */}
+      <footer className="max-w-[1200px] mx-auto px-5 md:px-8 pb-10">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] gap-8 text-sm border-t border-[#ECEEF1] pt-10">
+          <div><div className="flex items-center gap-2"><Logo size={26} /><span className="text-lg font-semibold">Pluto</span></div><p className="text-ink-soft mt-3 max-w-[260px]">Office and field sales CRM for Indian distributors and FMCG teams.</p></div>
+          <div><div className="font-semibold mb-3">Product</div><div className="space-y-2 text-ink-soft">{[["#how", "How it works"], ["#features", "Features"], ["#plans", "Plans"], ["#faq", "FAQ"]].map(([h, l]) => <a key={h} href={h} className="block hover:text-ink">{l}</a>)}</div></div>
+          <div><div className="font-semibold mb-3">For</div><div className="space-y-2 text-ink-soft">{industries.slice(0, 4).map((x) => <span key={x.name} className="block">{x.name}</span>)}</div></div>
+          <div><div className="font-semibold mb-3">Contact</div><div className="space-y-2 text-ink-soft">
+            {phone && <a href={`tel:${phone}`} className="flex items-center gap-2 hover:text-ink"><Phone size={14} /> {process.env.CONTACT_PHONE}</a>}
+            {email && <a href={`mailto:${email}`} className="flex items-center gap-2 hover:text-ink"><Mail size={14} /> {email}</a>}
+            <a href={contactHref} className="block hover:text-ink">Book a demo</a>
+            <Link href="/login" className="block hover:text-ink">Customer login</Link>
+          </div></div>
+        </div>
+        <div className="flex flex-wrap gap-3 text-xs text-ink-mute mt-10"><span>© {new Date().getFullYear()} Pluto CRM · Made in India</span><span className="ml-auto">Accounts are created by your Pluto provider – there is no public sign-up.</span></div>
+      </footer>
     </div>
   );
 }

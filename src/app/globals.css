@@ -116,3 +116,6 @@ body { font-feature-settings: "ss01"; -webkit-font-smoothing: antialiased; }
 .lp-faq[open] .lp-plus { transform: rotate(45deg); }
 .lp-plus { transition: transform .3s; }
 @media (prefers-reduced-motion: reduce) { .lp-kb { animation: none !important; } .lp-clip { clip-path: none !important; } }
+.lp-arc { stroke-dashoffset: 100; transition: stroke-dashoffset 1.8s cubic-bezier(.2,.8,.2,1) .3s; }
+.in .lp-arc { stroke-dashoffset: var(--to, 0); }
+@media (prefers-reduced-motion: reduce) { .lp-arc { transition: none !important; stroke-dashoffset: var(--to, 0) !important; } }
