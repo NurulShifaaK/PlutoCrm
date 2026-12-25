@@ -1,3 +1,4 @@
+import { PlanBanner } from "@/components/PlanBanner";
 import { and, asc, eq, gte, sql } from "drizzle-orm";
 import { db, t } from "@/db";
 import { requireUser } from "@/lib/auth";
@@ -9,7 +10,7 @@ import { incentiveFor } from "@/lib/incentives";
 export const dynamic = "force-dynamic";
 
 export default async function RepPage() {
-  const { user, company } = await requireUser(["REP", "ADMIN", "MANAGER"]);
+  const { user, company, access } = await requireUser(["REP", "ADMIN", "MANAGER"]);
   const today = startOfTodayIST();
   const beats = await db.query.beats.findMany({ where: and(eq(t.beats.companyId, company.id), eq(t.beats.repId, user.id), eq(t.beats.dayOfWeek, dowIST())), with: { stops: { with: { customer: true }, orderBy: [t.beatStops.sequence] } } });
   const stops = beats.flatMap((b) => b.stops.map((s) => ({ id: s.customer.id, name: s.customer.name, city: s.customer.city, phone: s.customer.phone, lat: s.customer.lat, lng: s.customer.lng, beat: b.name })));
@@ -22,6 +23,8 @@ export default async function RepPage() {
   const target = await db.query.targets.findFirst({ where: and(eq(t.targets.userId, user.id), eq(t.targets.month, monthIST())) });
   const incentive = await incentiveFor(company.id, user.id, monthIST());
   return (
+    <>
+    <div className="max-w-md mx-auto"><PlanBanner access={access} compact /></div>
     <RepApp
       me={{ name: user.name, role: user.role }}
       company={{ name: company.name, ai: hasFeature(company.plan as PlanId, "ai") }}
@@ -33,5 +36,6 @@ export default async function RepPage() {
       serverVisits={visits.map((v) => ({ customerId: v.customerId, outcome: v.outcome }))}
       stats={{ today: todaySales.v, month: monthSales.v, target: target?.salesAmount ?? 0, incentive }}
     />
+    </>
   );
 }

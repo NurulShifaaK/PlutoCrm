@@ -49,12 +49,14 @@ export async function createBusiness(input: {
   name: string; plan: "BASIC" | "PRO" | "PROMAX" | "CUSTOM"; gstin?: string | null; phone?: string | null; email?: string | null;
   address?: string | null; state?: string | null; notes?: string | null;
   adminName: string; adminEmail: string; adminPassword: string;
+  billingPeriod?: string; validFrom?: Date | null; validUntil?: Date | null;
 }) {
   const email = input.adminEmail.toLowerCase().trim();
   const exists = await db.query.users.findFirst({ where: eq(t.users.email, email) });
   if (exists) throw new Error("A user with this email already exists");
   const [company] = await db.insert(t.companies).values({
     name: input.name, plan: input.plan, gstin: input.gstin, phone: input.phone, email: input.email, address: input.address, state: input.state, notes: input.notes,
+    billingPeriod: input.billingPeriod ?? "LIFETIME", validFrom: input.validFrom ?? new Date(), validUntil: input.validUntil ?? null,
   }).returning();
   const [admin] = await db.insert(t.users).values({
     companyId: company.id, name: input.adminName, email, passwordHash: await bcrypt.hash(input.adminPassword, 10), role: "ADMIN", designation: "Owner",

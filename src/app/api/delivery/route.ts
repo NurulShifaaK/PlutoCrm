@@ -1,3 +1,4 @@
+import { READ_ONLY_MESSAGE } from "@/lib/subscription";
 import { NextResponse } from "next/server";
 import { and, eq, isNull, or } from "drizzle-orm";
 import { db, t } from "@/db";
@@ -7,6 +8,7 @@ import { activity } from "@/lib/audit";
 export async function POST(req: Request) {
   const cur = await apiUser();
   if (!cur) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!cur.access.canWrite && !cur.superAdmin) return NextResponse.json({ error: READ_ONLY_MESSAGE, readOnly: true }, { status: 402 });
   const { id, action } = await req.json();
   const where = and(eq(t.orders.id, id), eq(t.orders.companyId, cur.company.id), eq(t.orders.status, "CONFIRMED"),
     cur.user.role === "DELIVERY" ? or(eq(t.orders.deliveryUserId, cur.user.id), isNull(t.orders.deliveryUserId)) : undefined);

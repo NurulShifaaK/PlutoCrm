@@ -1,3 +1,5 @@
+import { fmtDate } from "@/lib/format";
+import { PERIODS, STATUS_LABEL, type Period } from "@/lib/subscription";
 import Link from "next/link";
 import { desc, eq } from "drizzle-orm";
 import { Check, Pencil } from "lucide-react";
@@ -10,7 +12,7 @@ import { saveCompany, addUser, toggleUser } from "./actions";
 import { UserFields, ACCESS } from "./UserFields";
 
 export default async function Settings() {
-  const { user, company, superAdmin } = await requireUser(["ADMIN", "MANAGER"]);
+  const { user, company, superAdmin, access } = await requireUser(["ADMIN", "MANAGER"]);
   const isAdmin = user.role === "ADMIN";
   const users = await db.query.users.findMany({ where: eq(t.users.companyId, company.id), with: { manager: true }, orderBy: [t.users.role, t.users.name] });
   const logs = await db.query.auditLogs.findMany({ where: eq(t.auditLogs.companyId, company.id), orderBy: [desc(t.auditLogs.createdAt)], limit: 15 });
@@ -25,7 +27,9 @@ export default async function Settings() {
             <div className="rounded-[20px] bg-ink text-white p-4">
               <div className="text-xs text-white/60">Current plan</div>
               <div className="text-2xl font-semibold mt-1">{plan.name}</div>
-              <div className="text-xs text-white/60 mt-1">One-time licence</div>
+              <div className="text-xs text-white/60 mt-1">{PERIODS[company.billingPeriod as Period] ?? "Licence"}</div>
+              <div className="text-sm mt-3 pt-3 border-t border-white/15">{access.validUntil ? <>Valid till <b>{fmtDate(access.validUntil)}</b></> : "Never expires"}</div>
+              {access.status !== "LIFETIME" && access.status !== "ACTIVE" && <div className="text-xs text-[#FFB4B4] mt-1">{STATUS_LABEL[access.status]}</div>}
             </div>
             <ul className="grid sm:grid-cols-2 gap-1.5 text-sm">{plan.features.map((f) => <li key={f} className="flex gap-1.5"><Check size={15} className="mt-0.5 text-brand shrink-0" />{FEATURES[f]}</li>)}</ul>
           </div>

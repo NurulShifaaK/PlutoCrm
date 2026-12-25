@@ -38,6 +38,10 @@ export const companies = pgTable("companies", {
   invoiceSeq: integer("invoice_seq").default(0).notNull(),
   active: boolean("active").default(true).notNull(),
   notes: text("notes"),
+  // Licence period: MONTHLY | YEARLY | LIFETIME | CUSTOM. validUntil null = never expires.
+  billingPeriod: text("billing_period").default("LIFETIME").notNull(),
+  validFrom: timestamp("valid_from", { withTimezone: true }),
+  validUntil: timestamp("valid_until", { withTimezone: true }),
   createdAt: created(),
 });
 
@@ -361,8 +365,22 @@ export const platformInvoices = pgTable("platform_invoices", {
   paymentMethod: text("payment_method"),
   reference: text("reference"),
   notes: text("notes"),
+  billTo: jsonb("bill_to").$type<BillTo>(),
+  period: text("period"),
+  dueDate: timestamp("due_date", { withTimezone: true }),
+  amountPaid: doublePrecision("amount_paid").default(0).notNull(),
   createdAt: created(),
 }, (t) => [uniqueIndex("platform_invoices_number_uq").on(t.number)]);
+
+export type BillTo = { name?: string; contact?: string; address?: string; state?: string; gstin?: string; phone?: string; email?: string };
+export type SellerInfo = { name?: string; address?: string; state?: string; gstin?: string; pan?: string; phone?: string; email?: string; bankName?: string; accountName?: string; accountNo?: string; ifsc?: string; upi?: string; sac?: string; terms?: string; signatory?: string };
+
+/** Single-row settings for the platform owner (your company details printed on every receipt). */
+export const platformSettings = pgTable("platform_settings", {
+  id: text("id").primaryKey(),
+  seller: jsonb("seller").$type<SellerInfo>().default({}).notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
 
 export type WfCondition = { field: string; op: "eq" | "neq" | "gt" | "lt" | "contains"; value: string };
 export type WfAction =

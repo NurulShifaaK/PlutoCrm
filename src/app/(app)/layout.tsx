@@ -5,9 +5,10 @@ import { Sidebar } from "@/components/Sidebar";
 import { TopBar } from "@/components/TopBar";
 import { hasFeature, type PlanId } from "@/lib/plans";
 import { backToPlatform } from "../platform/actions";
+import { PlanBanner } from "@/components/PlanBanner";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const { user, company, superAdmin, impersonating } = await requireUser(["ADMIN", "MANAGER"]);
+  const { user, company, superAdmin, impersonating, access } = await requireUser(["ADMIN", "MANAGER"]);
   const plan = company.plan as PlanId;
   const locked = [
     !hasFeature(plan, "beats") && "/field/beats",
@@ -27,6 +28,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               <form action={backToPlatform} className="ml-auto"><button className="pill-primary h-8 text-xs">Back to Platform</button></form>
             </div>
           )}
+          <PlanBanner access={access} />
           <TopBar name={user.name} email={user.email} openTasks={n} />
           <div className="px-6 pb-8">{children}</div>
         </main>

@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { db, t } from "@/db";
 import { SESSION_COOKIE, signSession, homeFor } from "@/lib/session";
 import { audit } from "@/lib/audit";
+import { accessFor } from "@/lib/subscription";
 
 // Simple in-memory brute-force protection (per email, per server instance)
 const tries = new Map<string, { n: number; until: number }>();
@@ -24,9 +25,10 @@ export async function POST(req: Request) {
   tries.delete(key);
   const company = await db.query.companies.findFirst({ where: eq(t.companies.id, user.companyId) });
   if (!company?.active && !user.isSuperAdmin) return NextResponse.json({ error: "This business account is inactive. Please contact your provider." }, { status: 403 });
+  if (company && !accessFor(company).canLogin && !user.isSuperAdmin) return NextResponse.json({ error: "Your Pluto plan has expired and this account is now blocked. Please contact Pluto to renew – your data is safe." }, { status: 403 });
   const token = await signSession({ uid: user.id, cid: user.companyId, role: user.role, sa: user.isSuperAdmin || undefined });
   await audit(user.companyId, user.id, "login", "user", user.id);
-  const res = NextResponse.json({ ok: true, role: user.role, home: homeFor(user.role) });
+  const res = NextResponse.json({ ok: true, role: user.role, home: user.isSuperAdmin ? "/platform" : homeFor(user.role) });
   res.cookies.set(SESSION_COOKIE, token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 30 });
   return res;
 }

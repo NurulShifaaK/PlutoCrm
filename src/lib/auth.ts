@@ -6,6 +6,7 @@ import { db, t } from "@/db";
 import { SESSION_COOKIE, verifySession, homeFor, type Role } from "./session";
 import { hasFeature, type Feature, type PlanId } from "./plans";
 import { cache } from "react";
+import { accessFor } from "./subscription";
 
 export const getCurrent = cache(async () => {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
@@ -18,10 +19,12 @@ export const getCurrent = cache(async () => {
   const companyId = superAdmin && s.cid ? s.cid : dbUser.companyId;
   const company = await db.query.companies.findFirst({ where: eq(t.companies.id, companyId) });
   if (!company) return null;
-  if (!company.active && !superAdmin) return null;
+  const access = accessFor(company);
+  // Expired past the read-only week, or suspended: nobody from that business can use it any more.
+  if (!access.canLogin && !superAdmin) return null;
   const impersonating = superAdmin && companyId !== dbUser.companyId;
   const user = impersonating ? { ...dbUser, role: "ADMIN" as const } : dbUser;
-  return { user, company, superAdmin, impersonating };
+  return { user, company, superAdmin, impersonating, access };
 });
 
 export async function requireUser(roles?: Role[]) {

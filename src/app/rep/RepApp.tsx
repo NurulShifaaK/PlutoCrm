@@ -39,6 +39,7 @@ export function RepApp(p: Props) {
   const [online, setOnline] = useState(true);
   const [queue, setQueue] = useState<Op[]>([]);
   const [syncing, setSyncing] = useState(false);
+  const [expired, setExpired] = useState(false);
   const [started, setStarted] = useState(p.started);
   const [tab, setTab] = useState<"beat" | "shops" | "add">("beat");
   const [q, setQ] = useState("");
@@ -72,6 +73,7 @@ export function RepApp(p: Props) {
     try {
       const res = await fetch("/api/rep/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ops: q0 }) });
       if (res.status === 401) { window.location.href = "/login"; return; }
+      if (res.status === 402) { setExpired(true); return; } // plan expired: keep orders on the phone until renewed
       const { results } = await res.json();
       const okIds = new Set(results.filter((r: { ok: boolean; error?: string }) => r.ok || /not found/i.test(r.error ?? "")).map((r: { opId: string }) => r.opId));
       const rest = loadQ().filter((o) => !okIds.has(o.opId));
@@ -114,6 +116,7 @@ export function RepApp(p: Props) {
 
   return (
     <div className="min-h-screen bg-[#F1F2F4] pb-24 max-w-md mx-auto">
+      {expired && <div className="mx-4 mt-3 rounded-2xl bg-[#FDE8E8] text-[#A11D1D] px-4 py-2.5 text-sm">Plan expired – your orders are saved on this phone and will sync after your company renews Pluto.</div>}
       {/* Header */}
       <div className="bg-white rounded-b-[28px] px-5 pt-5 pb-5">
         <div className="flex items-center justify-between">

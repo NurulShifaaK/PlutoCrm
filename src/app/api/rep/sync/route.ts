@@ -1,3 +1,4 @@
+import { READ_ONLY_MESSAGE } from "@/lib/subscription";
 // Offline-first sync endpoint for the salesman app. The phone queues operations while offline
 // and posts them here in order. Every op carries a clientId, so retries never create duplicates.
 import { NextResponse } from "next/server";
@@ -19,6 +20,7 @@ type Op =
 export async function POST(req: Request) {
   const cur = await apiUser();
   if (!cur) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!cur.access.canWrite && !cur.superAdmin) return NextResponse.json({ error: READ_ONLY_MESSAGE, readOnly: true }, { status: 402 });
   const a = { companyId: cur.company.id, userId: cur.user.id };
   const { ops } = (await req.json()) as { ops: (Op & { opId: string })[] };
   const results: { opId: string; ok: boolean; error?: string; id?: string }[] = [];

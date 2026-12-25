@@ -4,6 +4,7 @@ import Link from "next/link";
 import { CheckCircle2, RefreshCw, ArrowRight, Plus } from "lucide-react";
 import { createBusinessAction, type CreateBusinessState } from "../../actions";
 import { ShareLogin } from "../../ShareLogin";
+import { PeriodFields } from "../../PeriodFields";
 
 const F = ({ label, children, className = "" }: { label: string; children: React.ReactNode; className?: string }) => (
   <label className={`block ${className}`}><span className="label">{label}</span>{children}</label>
@@ -48,6 +49,7 @@ export function NewBusinessForm() {
         <F label="State"><input name="state" defaultValue="Tamil Nadu" className="input" /></F>
         <F label="Address" className="md:col-span-2"><input name="address" className="input" /></F>
         <F label="Internal notes" className="md:col-span-2"><textarea name="notes" rows={2} className="textarea" /></F>
+        <div className="md:col-span-2 pt-3 border-t border-line"><div className="font-medium mb-2">Licence</div><PeriodFields /></div>
         <div className="md:col-span-2 pt-3 border-t border-line"><div className="font-medium">Their admin login</div><div className="text-xs text-ink-mute">This person logs in and manages their own CRM – adds staff, products, customers and incentives.</div></div>
         <F label="Admin name *"><input name="adminName" required className="input" /></F>
         <F label="Admin email (login ID) *"><input name="adminEmail" type="email" required className="input" /></F>
@@ -59,12 +61,12 @@ export function NewBusinessForm() {
         </F>
       </div>
       <div className="card h-fit space-y-3">
-        <div className="font-medium">One-time payment</div>
-        <F label="Description"><input name="itemDescription" defaultValue="Pluto CRM – one-time licence & setup" className="input" /></F>
+        <div className="font-medium">Payment / receipt</div>
+        <F label="Description"><input name="itemDescription" defaultValue="Pluto CRM licence & setup" className="input" /></F>
         <F label="Amount (₹, before GST)"><input name="amount" type="number" min={0} step="1" disabled={free} className="input" placeholder="e.g. 25000" /></F>
         <F label="GST %"><select name="taxPct" defaultValue="18" disabled={free} className="input"><option>18</option><option>0</option></select></F>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="free" checked={free} onChange={(e) => setFree(e.target.checked)} className="h-4 w-4 accent-[#1E6BFF]" /> Give it free (complimentary)</label>
-        <p className="text-[11px] text-ink-mute">An invoice is created automatically. You can edit the price and lines later, mark it paid, and print the receipt.</p>
+        <p className="text-[11px] text-ink-mute">A receipt is created with the licence period on it. Price is your own quote – edit lines, customer details and payment later.</p>
         {state?.error && <div className="text-sm text-[#C42B2B]">{state.error}</div>}
         <button disabled={pending} className="pill-primary w-full justify-center">{pending ? "Creating…" : "Create business & login"}</button>
       </div>
